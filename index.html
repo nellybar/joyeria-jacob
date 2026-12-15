@@ -119,7 +119,8 @@ const KARATS=['10k','14k','18k','22k','24k','.925','N/A'];
 const PURITY={'10k':10/24,'14k':14/24,'18k':18/24,'22k':22/24,'24k':1};
 
 const PRICE_DEFAULTS=()=>({fine:{MXN:{gold:2700,silver:25},USD:{gold:135,silver:1.2}},factor:{'10k':0.45,'14k':0.616,'18k':0.75,'22k':0.916,'24k':1,'.925':0.925},linea:{MXN:{'10k':0,'14k':0,'18k':0,'22k':0,'24k':0,'.925':0},USD:{'10k':0,'14k':0,'18k':0,'22k':0,'24k':0,'.925':0}}});
-const LABEL_DEFAULT=()=>({side:22,gap:12,h:13,under:'key',keyPre:'91',keySuf:'00',keySrc:'men',showKarat:true,showWeight:true,showName:false,showPrice:false});
+const SHEET_DEFAULT=()=>({name:'Avery Presta 94749 (45 por hoja)',cols:3,rows:15,w:2.5,h:0.5,head:0.92,left:0.26,top:0.67,hp:2.735,vp:0.65,dx:0,dy:0});
+const LABEL_DEFAULT=()=>({mode:'sheet',sheet:SHEET_DEFAULT(),autoQueue:true,side:22,gap:12,h:13,under:'key',keyPre:'91',keySuf:'00',keySrc:'men',showKarat:true,showWeight:true,showName:false,showPrice:false});
 function migrate(D){
  if((D.ver||1)<2){const s=D.settings;Object.assign(s,PRICE_DEFAULTS());
   D.stores.forEach(st=>{st.mkMen=st.id==='us'?60:+s.markupMen||40;st.mkMay=st.id==='us'?60:+s.markupMay||20;if(st.business==null)st.business=st.id==='us'?'Nombre pendiente (EE. UU.)':'';if(st.iva===16)st.iva=0});
@@ -128,13 +129,14 @@ function migrate(D){
   if(s.thanks==='¡Gracias por su compra!')s.thanks='¡Gracias por su compra en Joyería Jacob! Oro 100% garantizado.';
   s.label=LABEL_DEFAULT();D.items.forEach(i=>{if(i.laborPerGram!==undefined&&i.linea===undefined){i.linea=i.laborPerGram;delete i.laborPerGram}});D.ver=2}
  if(D.ver<3){const gone=new Set(D.items.filter(i=>i.storeId==='us').map(i=>i.id));D.stores=D.stores.filter(s=>s.id!=='us');D.items=D.items.filter(i=>!gone.has(i.id));D.sales=D.sales.filter(s=>s.storeId!=='us');D.ver=3}
+ if(D.ver<4){const L=D.settings.label;if(!L.sheet){L.sheet=SHEET_DEFAULT();L.mode='sheet';L.autoQueue=true}D.ver=4}
  return D;
 }
 function seed(){
  const stores=[
   {id:'t1',name:'Tienda 1',business:'',address:'Palma 30, Centro Joyero, Centro, CDMX',phone:'',currency:'MXN',iva:0,ivaIncluded:true,prefix:'A',isStore:true,printer:'',mkMen:40,mkMay:20},
   {id:'t2',name:'Tienda 2',business:'',address:'Palma 30, Centro Joyero, Centro, CDMX',phone:'',currency:'MXN',iva:0,ivaIncluded:true,prefix:'B',isStore:true,printer:'',mkMen:40,mkMay:20}];
- const D={ver:3,stores,
+ const D={ver:4,stores,
   settings:{business:'Joyería Jacob',logo:'',returnPolicy:'Garantía: todas nuestras piezas son de oro 100% garantizado en el kilataje marcado. Si alguna vez una pieza no es del kilataje indicado, le devolvemos su dinero. Cambios: dentro de los 7 días siguientes a la compra, presentando este recibo, con la pieza sin uso, en buen estado y con su etiqueta. No hay devoluciones de dinero, salvo por garantía del oro. Piezas ajustadas, grabadas o hechas sobre pedido no tienen cambio.',thanks:'¡Gracias por su compra en Joyería Jacob! Oro 100% garantizado.',
    ...PRICE_DEFAULTS(),goldDate:today(),
 roundMXN:10,roundUSD:1,autolock:5,
@@ -221,21 +223,57 @@ function barcodeSVG(text,h=50,showText=true){
 }
 
 /* ============ Impresión ============ */
-function printHTML(html,page){
+function printHTML(html,page,after){
  $('print').innerHTML=`<style>@page{${page};margin:0}</style>`+html;
- setTimeout(()=>{try{window.print()}catch(e){toast('Este navegador no permitió imprimir.')}},60);
+ setTimeout(()=>{try{window.print()}catch(e){toast('Este navegador no permitió imprimir.')}if(after)setTimeout(after,300)},80);
 }
 function priceKey(it){const L=D.settings.label;const p=prices(it);const v=L.keySrc==='may'?p.may:L.keySrc==='cost'?+it.cost||0:p.men;return String(L.keyPre||'')+Math.round(v)+String(L.keySuf||'')}
-function labelHTML(it){
+/* Etiqueta tipo pesa: cabeza izquierda (código + número), colita, cabeza derecha (kilataje + peso). */
+function barbell(it,W,H,head,u){
  const L=D.settings.label;const under=L.under==='key'?priceKey(it):it.code;const bits=[];
  if(L.showKarat&&it.karat&&it.karat!=='N/A')bits.push(`<div style="font-weight:700;font-size:8pt">${esc(it.karat)}</div>`);if(L.showWeight&&it.weight)bits.push(`<div style="font-size:7pt">${esc(it.weight)} g</div>`);
- if(L.showName)bits.push(`<div>${esc(it.name)}</div>`);if(L.showPrice)bits.push(`<div style="font-weight:700">${esc(money(prices(it).men,curOf(it)))}</div>`);
- return`<div style="width:${2*L.side+ +L.gap}mm;height:${L.h}mm;display:flex;font:6pt/1.1 Arial,sans-serif;color:#000;page-break-after:always;overflow:hidden">
-  <div style="width:${L.side}mm;height:100%;padding:0.6mm 0.8mm;display:flex;flex-direction:column"><div style="flex:1;min-height:0">${barcodeSVG(it.code,40,false).replace('<svg','<svg style="width:100%;height:100%"')}</div><div style="text-align:center;font:6.5pt monospace;letter-spacing:.2px">${esc(under)}</div></div>
-  <div style="width:${L.gap}mm"></div>
-  <div style="width:${L.side}mm;height:100%;padding:0.6mm 1mm;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">${bits.join('')}</div></div>`;
+ if(L.showName)bits.push(`<div style="font-size:5.5pt">${esc(it.name)}</div>`);if(L.showPrice)bits.push(`<div style="font-weight:700;font-size:6.5pt">${esc(money(prices(it).men,curOf(it)))}</div>`);
+ return`<div style="width:${W}${u};height:${H}${u};display:flex;justify-content:space-between;font:6pt/1.1 Arial,sans-serif;color:#000;overflow:hidden;box-sizing:border-box">
+  <div style="width:${head}${u};height:100%;padding:3% 4% 2%;display:flex;flex-direction:column;box-sizing:border-box"><div style="flex:1;min-height:0;width:100%">${barcodeSVG(it.code,40,false).replace('<svg','<svg style="width:'+(head*0.9).toFixed(3)+u+';height:100%;display:block;margin:0 auto"')}</div><div style="text-align:center;font:6pt monospace">${esc(under)}</div></div>
+  <div style="width:${head}${u};height:100%;padding:2% 3%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;box-sizing:border-box">${bits.join('')}</div></div>`;
 }
-function printLabels(items){const L=D.settings.label;printHTML(items.map(labelHTML).join(''),`size:${2*L.side+ +L.gap}mm ${L.h}mm`)}
+function labelHTML(it){const L=D.settings.label;if(L.mode==='sheet'){const s=L.sheet;return barbell(it,s.w,s.h,s.head,'in')}return barbell(it,2*L.side+ +L.gap,L.h,L.side,'mm')}
+function sheetPages(slots){
+ const s=D.settings.label.sheet,per=s.cols*s.rows,pages=[];
+ for(let p=0;p<slots.length;p+=per){const chunk=slots.slice(p,p+per);
+  pages.push(`<div style="position:relative;width:8.5in;height:11in;overflow:hidden;page-break-after:always">${chunk.map((it,i)=>{if(!it)return'';const c=i%s.cols,r=Math.floor(i/s.cols);
+   const pos=`position:absolute;left:${(+s.left+ +s.dx+c*s.hp).toFixed(3)}in;top:${(+s.top+ +s.dy+r*s.vp).toFixed(3)}in;width:${s.w}in;height:${s.h}in`;
+   return it.test?`<div style="${pos};border:0.5pt solid #000;border-radius:0.25in;display:flex;justify-content:space-between;align-items:center;padding:0 0.12in;font:8pt Arial;box-sizing:border-box"><b>${it.test}</b><span style="font-size:6pt">fila ${r+1} · columna ${c+1}</span><b>${it.test}</b></div>`:`<div style="${pos}">${labelHTML(it)}</div>`}).join('')}</div>`)}
+ return pages.join('');
+}
+function nextPos(){try{return +localStorage.getItem('joyeria.label.next')||1}catch(e){return 1}}
+function setNextPos(n){try{localStorage.setItem('joyeria.label.next',String(n))}catch(e){}}
+function printLabels(items,done){
+ if(!items.length)return toast('No hay piezas para imprimir');
+ const L=D.settings.label;
+ if(L.mode!=='sheet'){printHTML(items.map(it=>`<div style="page-break-after:always">${labelHTML(it)}</div>`).join(''),`size:${2*L.side+ +L.gap}mm ${L.h}mm`,done);return}
+ labelDialog(items,done);
+}
+function labelDialog(items,done){
+ const s=D.settings.label.sheet,per=s.cols*s.rows;let start=Math.min(nextPos(),per),copies=1;
+ const draw=()=>{const total=items.length*copies;const used=new Set();for(let k=0;k<Math.min(total,per-start+1);k++)used.add(start+k);
+  const pages=Math.ceil((start-1+total)/per);
+  modal(`<h2>Imprimir ${total} etiqueta${total>1?'s':''}</h2><p class="mute">${esc(s.name)}. Toca la posición de la primera etiqueta libre en tu hoja. Las grises ya se usaron.</p>
+  ${items.length===1?`<label style="max-width:200px">Copias<input id="lcp" type="number" min="1" inputmode="numeric" value="${copies}"></label>`:''}
+  <div style="display:grid;grid-template-columns:repeat(${s.cols},minmax(0,1fr));gap:3px;max-width:330px;margin:12px 0">${Array.from({length:per},(_,i)=>i+1).map(n=>`<button data-pos="${n}" style="min-height:26px;padding:0;font-size:12px;border-radius:13px;${n<start?'opacity:.3;':''}${used.has(n)?'background:var(--acc);color:#14110f;border-color:var(--acc)':''}" aria-label="Posición ${n}">${n}</button>`).join('')}</div>
+  <p class="mute">Empieza en la posición ${start} y usa ${pages} hoja${pages>1?'s':''}. En la ventana de impresión elige papel Carta, escala 100% (tamaño real) y márgenes Ninguno.</p>
+  <div class="row"><button class="pri" id="lgo">Imprimir</button><button id="lx">Cancelar</button></div>`);
+  $('mbox').querySelectorAll('[data-pos]').forEach(b=>b.onclick=()=>{start=+b.dataset.pos;draw()});
+  $('lcp')&&($('lcp').onchange=e=>{copies=Math.max(1,Math.min(200,+e.target.value||1));draw()});
+  $('lx').onclick=closeModal;
+  $('lgo').onclick=()=>{const list=[];items.forEach(it=>{for(let c=0;c<copies;c++)list.push(it)});const slots=Array(start-1).fill(null).concat(list);
+   closeModal();printHTML(sheetPages(slots),'size:letter',()=>{
+    modal(`<h2>¿Salieron bien las etiquetas?</h2><div class="row"><button class="pri" id="lok">Sí, salieron bien</button><button id="lre">No, imprimir otra vez</button></div><p class="mute">Si salen movidas, ajústalas en Ajustes → Etiquetas.</p>`);
+    $('lok').onclick=()=>{const end=(start-1+list.length)%per+1;setNextPos(end);let ch=false;items.forEach(it=>{if(it.lblPending){it.lblPending=false;ch=true}});if(ch)save();closeModal();toast('Listo. La próxima etiqueta empieza en la posición '+end);done&&done()};
+    $('lre').onclick=()=>labelDialog(items,done)})}};
+ draw();
+}
+function printTestSheet(){const s=D.settings.label.sheet;printHTML(sheetPages(Array.from({length:s.cols*s.rows},(_,i)=>({test:i+1}))),'size:letter')}
 function receiptHTML(s){
  const st=storeOf(s.storeId),cur=st.currency,W=D.settings.receiptWidth;
  const line=(a,b,bold)=>`<div style="display:flex;justify-content:space-between;gap:4px${bold?';font-weight:700;font-size:13pt':''}"><span>${a}</span><span>${b}</span></div>`;
@@ -378,6 +416,7 @@ function invView(){
  const gw={};r.forEach(i=>{if(i.karat&&i.karat!=='N/A')gw[i.karat]=(gw[i.karat]||0)+(+i.weight||0)*(+i.qty||1)});
  $('view').innerHTML=`
  <div class="scanbar"><input id="scan" placeholder="Escanea o escribe código / nombre" autocomplete="off" aria-label="Escanear"><button id="camB">Cámara</button>${can('addItem')?'<button class="pri" id="addB">+ Pieza</button>':''}</div>
+ ${(()=>{const n=D.items.filter(i=>i.lblPending&&i.status==='in'&&(!f.store||i.storeId===f.store)).length;return n?`<div class="card row" style="margin-bottom:12px;justify-content:space-between"><span><b>${n}</b> pieza${n>1?'s':''} sin etiqueta impresa</span><button class="pri" id="pendB">Imprimir etiquetas pendientes</button></div>`:''})()}
  <details ${Object.entries(f).some(([k,v])=>v&&!['status','sort','q','store'].includes(k))?'open':''} class="card"><summary style="cursor:pointer;font-weight:600">Filtros</summary>
  <div class="grid" style="margin-top:10px">
   <label>Ubicación<select id="fstore">${opts(D.stores.map(s=>[s.id,s.name]),f.store,'Todas')}</select></label>
@@ -406,6 +445,7 @@ function invView(){
  $('costB')&&($('costB').onclick=toggleCost);
  $('xlsB').onclick=()=>exportItems(r);
  $('lblB')&&($('lblB').onclick=()=>{printLabels(r)});
+ $('pendB')&&($('pendB').onclick=()=>printLabels(D.items.filter(i=>i.lblPending&&i.status==='in'&&(!f.store||i.storeId===f.store)),()=>invView()));
  $('prev')&&($('prev').onclick=()=>{S.page--;invView()});$('next')&&($('next').onclick=()=>{S.page++;invView()});
  $('view').querySelectorAll('[data-i]').forEach(tr=>tr.onclick=()=>itemView(tr.dataset.i));
 }
@@ -475,7 +515,7 @@ function itemForm(it){
  $('f_photo').onchange=async e=>{const f=e.target.files[0];if(!f)return;it.photo=await uploadPhoto(await shrink(f,600));$('phPrev').src=it.photo;$('phPrev').classList.remove('hidden')};
  $('phDel')&&($('phDel').onclick=()=>{it.photo='';$('phPrev').classList.add('hidden')});
  const doSave=async(print)=>{const o=read();o.photo=it.photo;if(!o.name){toast('Escribe un nombre');return}if(!o.category){toast('Elige una categoría');return}
-  if(isNew){$('fSave').disabled=true;o.id=uid();o.code=await newCode(o.storeId);o.created=new Date().toISOString();o.history=[{t:o.created,u:S.user.name,what:'Creada'}];if(!showCost){o.cost='';o.supplier='';}D.items.push(o);logAct('Creó '+o.code)}
+  if(isNew){$('fSave').disabled=true;o.id=uid();o.code=await newCode(o.storeId);o.lblPending=!!D.settings.label.autoQueue&&!print;o.created=new Date().toISOString();o.history=[{t:o.created,u:S.user.name,what:'Creada'}];if(!showCost){o.cost='';o.supplier='';}D.items.push(o);logAct('Creó '+o.code)}
   else{const old=D.items.find(i=>i.id===o.id);const ch=Object.keys(FIELDS).filter(k=>String(old[k]??'')!==String(o[k]??'')).map(k=>k==='cost'?'Costo cambiado':`${FIELDS[k]}: ${old[k]??''} → ${o[k]??''}`);
    if(old.photo!==o.photo)ch.push('Foto cambiada');o.history=[...(ch.length?[{t:new Date().toISOString(),u:S.user.name,what:ch.join('; ')}]:[]),...(old.history||[])];Object.assign(old,o);logAct('Editó '+o.code)}
   save();toast(isNew?'Pieza guardada con código '+o.code:'Cambios guardados');itemView(o.id);if(print)printLabels([D.items.find(i=>i.id===o.id)]);if(S.view==='inv')invView()};
@@ -645,7 +685,7 @@ async function importFile(file){
   ['weight','stoneCount','stoneCarat','stoneValue','priceMen','priceMay','linea','laborFixed','cost','qty'].forEach(k=>{if(o[k]!==undefined&&o[k]!=='')o[k]=+String(o[k]).replace(/[$,\s]/g,'')||0});
   out.push(o)});
  confirmModal(`Se van a agregar ${out.length} piezas${skipped?` (${skipped} filas sin nombre se omiten)`:''}. Cada una recibe su código nuevo.`,()=>{
-  const now=new Date().toISOString();(async()=>{for(const o of out){if(o.code&&findCode(String(o.code)))delete o.code;const code=o.code?String(o.code):await newCode(o.storeId);D.items.push({...o,id:uid(),code,created:now,history:[{t:now,u:S.user.name,what:'Importada de Excel'}]})}
+  const now=new Date().toISOString();(async()=>{for(const o of out){if(o.code&&findCode(String(o.code)))delete o.code;const code=o.code?String(o.code):await newCode(o.storeId);D.items.push({...o,lblPending:!!D.settings.label.autoQueue,id:uid(),code,created:now,history:[{t:now,u:S.user.name,what:'Importada de Excel'}]})}
   logAct('Importó '+out.length+' piezas');save();toast(out.length+' piezas importadas');S.f.sort='created';go('inv')})()});
 }
 
@@ -733,13 +773,19 @@ function settingsView(){
   <label style="margin-top:12px">Política de cambios y devoluciones<textarea id="s_returnPolicy">${esc(st.returnPolicy)}</textarea></label>
   <label style="margin-top:12px">Mensaje de agradecimiento<input id="s_thanks" value="${esc(st.thanks)}"></label>
   <div class="row" style="margin-top:14px"><button class="pri" id="sSave">Guardar</button><button id="rTest">Imprimir recibo de prueba</button></div>`;
- if(S.tab==='labels')body=`<p class="mute">Etiqueta tipo pesa: un lado lleva el código de barras con un número abajo, el otro el kilataje y el peso. Ajusta las medidas cuando tengamos la impresora y las etiquetas.</p>
-  <div class="grid"><label>Ancho de cada lado mm<input id="l_side" type="number" step="any" value="${st.label.side}"></label><label>Largo de la colita mm<input id="l_gap" type="number" step="any" value="${st.label.gap}"></label><label>Alto mm<input id="l_h" type="number" step="any" value="${st.label.h}"></label>
-  <label>Número bajo el código<select id="l_under">${opts([['key','Clave de precio (91·precio·00)'],['code','Número de la pieza']],st.label.under)}</select></label>
-  <label>Clave: inicio<input id="l_keyPre" value="${esc(st.label.keyPre)}"></label><label>Clave: precio usado<select id="l_keySrc">${opts([['men','Menudeo'],['may','Mayoreo'],['cost','Costo']],st.label.keySrc)}</select></label><label>Clave: final<input id="l_keySuf" value="${esc(st.label.keySuf)}"></label>
-  ${[['showKarat','Kilataje'],['showWeight','Peso'],['showName','Nombre'],['showPrice','Precio visible']].map(([k,n])=>`<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="l_${k}" style="width:auto;min-height:0" ${st.label[k]?'checked':''}> ${n}</label>`).join('')}</div>
-  <p class="mute" style="margin-top:12px">Vista previa al doble de tamaño:</p><div style="background:#fff;color:#000;border:1px solid var(--line);width:max-content;max-width:100%;zoom:2">${D.items[0]?labelHTML(D.items[0]).replace('page-break-after:always;',''):''}</div>
-  <div class="row" style="margin-top:14px"><button class="pri" id="lSave">Guardar</button></div>`;
+ if(S.tab==='labels'){const L=st.label,sh=L.sheet;const n=(id,lab,v)=>`<label>${lab}<input id="${id}" type="number" step="any" inputmode="decimal" value="${v}"></label>`;
+  body=`<label style="max-width:420px">Tipo de etiqueta<select id="l_mode">${opts([['sheet','Hojas Carta (Avery 94749, 45 por hoja)'],['roll','Impresora de etiquetas (rollo)']],L.mode)}</select></label>
+  <h3 style="margin-top:16px">Qué lleva la etiqueta</h3><div class="grid">
+  <label>Número bajo el código<select id="l_under">${opts([['key','Clave de precio (91·precio·00)'],['code','Número de la pieza']],L.under)}</select></label>
+  <label>Clave: inicio<input id="l_keyPre" value="${esc(L.keyPre)}"></label><label>Clave: precio usado<select id="l_keySrc">${opts([['men','Menudeo'],['may','Mayoreo'],['cost','Costo']],L.keySrc)}</select></label><label>Clave: final<input id="l_keySuf" value="${esc(L.keySuf)}"></label>
+  ${[['showKarat','Kilataje'],['showWeight','Peso'],['showName','Nombre'],['showPrice','Precio visible'],['autoQueue','Piezas nuevas quedan pendientes de etiqueta']].map(([k,t])=>`<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="l_${k}" style="width:auto;min-height:0" ${L[k]?'checked':''}> ${t}</label>`).join('')}</div>
+  <div id="l_sheetBox" class="${L.mode==='sheet'?'':'hidden'}"><h3 style="margin-top:16px">Medidas de la hoja (pulgadas)</h3>
+  <p class="mute">Las medidas de inicio son aproximadas. Imprime la hoja de prueba en papel normal, ponla encima de una hoja de etiquetas a contraluz y mueve con "Mover a la derecha / abajo" hasta que coincidan.</p>
+  <div class="grid">${n('ls_left','Margen izquierdo',sh.left)}${n('ls_top','Margen de arriba',sh.top)}${n('ls_hp','Distancia entre columnas',sh.hp)}${n('ls_vp','Distancia entre filas',sh.vp)}${n('ls_w','Largo de la etiqueta',sh.w)}${n('ls_h','Alto de la etiqueta',sh.h)}${n('ls_head','Ancho de cada cabeza',sh.head)}${n('ls_dx','Mover a la derecha (+) / izquierda (−)',sh.dx)}${n('ls_dy','Mover abajo (+) / arriba (−)',sh.dy)}${n('ls_cols','Columnas',sh.cols)}${n('ls_rows','Filas',sh.rows)}</div>
+  <div class="row" style="margin-top:12px"><button id="lTest">Imprimir hoja de prueba</button><button id="lReset">Volver a medidas de inicio</button><span class="mute">Próxima posición en este dispositivo: ${nextPos()}</span></div></div>
+  <div id="l_rollBox" class="${L.mode==='roll'?'':'hidden'}"><h3 style="margin-top:16px">Medidas del rollo (mm)</h3><div class="grid">${n('l_side','Ancho de cada cabeza',L.side)}${n('l_gap','Largo de la colita',L.gap)}${n('l_h','Alto',L.h)}</div></div>
+  <p class="mute" style="margin-top:12px">Vista previa al doble de tamaño:</p><div style="background:#fff;color:#000;border:1px solid var(--line);width:max-content;max-width:100%;zoom:2;border-radius:6px">${D.items[0]?labelHTML(D.items[0]):''}</div>
+  <div class="row" style="margin-top:14px"><button class="pri" id="lSave">Guardar</button></div>`}
  if(S.tab==='emps')body=`<table class="stack"><thead><tr><th>Nombre</th><th>Puesto</th><th>Permisos</th><th>Activo</th><th></th></tr></thead><tbody>${D.employees.map(e=>`<tr><td>${esc(e.name)}</td><td>${ROLES[e.role].n}</td><td class="mute">${e.role==='owner'?'Todo':e.perms.map(p=>PERMS[p]).join(', ')}</td><td>${e.active?'Sí':'No'}</td><td><button data-e="${e.id}">Editar</button></td></tr>`).join('')}</tbody></table><button class="pri" id="eAdd" style="margin-top:12px">+ Empleado</button>`;
  if(S.tab==='lists')body=`<label>Categorías (separadas por coma)<textarea id="s_categories">${esc(st.categories)}</textarea></label><label style="margin-top:12px">Metales<textarea id="s_metals">${esc(st.metals)}</textarea></label><label style="margin-top:12px">Piedras<textarea id="s_stones">${esc(st.stones)}</textarea></label><button class="pri" id="sSave" style="margin-top:14px">Guardar</button>`;
  if(S.tab==='data')body=`<div class="split"><div class="card"><h3>Importar inventario de Excel</h3><p class="mute">Usa la plantilla o tu propia hoja: reconozco columnas como Nombre, Categoría, Kilataje, Peso, Costo, Precio.</p><div class="row"><button id="tpl">Descargar plantilla</button><label class="mute" style="flex:1">Archivo .xlsx o .csv<input type="file" id="impF" accept=".xlsx,.xls,.csv"></label></div></div>
@@ -762,7 +808,10 @@ function settingsView(){
  if(S.tab==='stores')$('stSave').onclick=()=>{$('view').querySelectorAll('[data-s]').forEach(el=>{const [id,k]=el.dataset.s.split('|');const s=storeOf(id);s[k]=['iva','mkMen','mkMay'].includes(k)?+el.value:(k==='ivaIncluded'||k==='isStore')?el.value==='true':el.value});done()};
  if(S.tab==='receipt'){$('logoF').onchange=async e=>{if(e.target.files[0]){st.logo=await shrink(e.target.files[0],400);done('Logo guardado')}};$('logoDel')&&($('logoDel').onclick=()=>{st.logo='';done()});
   $('rTest').onclick=()=>printReceipt({number:storeOf(S.store).prefix+'-PRUEBA',storeId:S.store,date:new Date().toISOString(),employee:S.user.name,priceType:S.pt,lines:[{name:'Pieza de prueba',code:'10000001',karat:'14k',weight:3.2,qty:1,price:4990}],subtotal:4990,ivaRate:storeOf(S.store).iva,ivaIncluded:true,iva:storeOf(S.store).iva?4990-4990/(1+storeOf(S.store).iva/100):0,total:4990,payment:'cash',cashGiven:5000})}
- if(S.tab==='labels')$('lSave').onclick=()=>{st.label={side:+$('l_side').value,gap:+$('l_gap').value,h:+$('l_h').value,under:$('l_under').value,keyPre:$('l_keyPre').value,keySrc:$('l_keySrc').value,keySuf:$('l_keySuf').value,showKarat:$('l_showKarat').checked,showWeight:$('l_showWeight').checked,showName:$('l_showName').checked,showPrice:$('l_showPrice').checked};done()};
+ if(S.tab==='labels'){const rd=()=>{const g=id=>$(id).value;const L=st.label;Object.assign(L,{mode:g('l_mode'),under:g('l_under'),keyPre:g('l_keyPre'),keySrc:g('l_keySrc'),keySuf:g('l_keySuf'),side:+g('l_side'),gap:+g('l_gap'),h:+g('l_h')});
+   ['showKarat','showWeight','showName','showPrice','autoQueue'].forEach(k=>L[k]=$('l_'+k).checked);['left','top','hp','vp','w','h','head','dx','dy','cols','rows'].forEach(k=>L.sheet[k]=+g('ls_'+k))};
+  $('l_mode').onchange=()=>{$('l_sheetBox').classList.toggle('hidden',$('l_mode').value!=='sheet');$('l_rollBox').classList.toggle('hidden',$('l_mode').value!=='roll')};
+  $('lSave').onclick=()=>{rd();done()};$('lTest').onclick=()=>{rd();save();printTestSheet()};$('lReset').onclick=()=>{st.label.sheet=SHEET_DEFAULT();done('Medidas de inicio restablecidas')}}
  if(S.tab==='sync'){$('sbOn')&&($('sbOn').onclick=()=>sbConnect($('sb_url').value,$('sb_key').value,$('sb_mail').value,$('sb_pass').value));$('sbOff')&&($('sbOff').onclick=()=>confirmModal('¿Desconectar este dispositivo? Los datos en línea no se borran.',sbDisconnect))}
  if(S.tab==='emps'){$('eAdd').onclick=()=>empForm();$('view').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>empForm(D.employees.find(e=>e.id===b.dataset.e)))}
  if(S.tab==='data'){$('tpl').onclick=()=>template().catch(e=>toast(e.message));$('impF').onchange=e=>e.target.files[0]&&importFile(e.target.files[0]);
