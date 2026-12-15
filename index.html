@@ -270,9 +270,12 @@ function pinPad(title,onDone){
  const key=k=>{if(k==='✕'){closeModal();return}if(k==='⌫')pin=pin.slice(0,-1);else pin+=k;
   if(pin.length>=4){const p=pin;pin='';closeModal();onDone(p);return}draw()};
  draw();
- const kd=e=>{if(!$('modal').classList.contains('open')){document.removeEventListener('keydown',kd);return}if(/^\d$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('⌫');else if(e.key==='Escape')key('✕')};
- document.addEventListener('keydown',kd);
+ padKey=key;
 }
+/* Un solo receptor de teclado para el PIN (antes se acumulaban y contaban cada dígito dos veces). */
+let padKey=null;
+document.addEventListener('keydown',e=>{if(!padKey||!$('modal').classList.contains('open')||!$('mbox').querySelector('.pad'))return;
+ if(/^\d$/.test(e.key)){e.preventDefault();padKey(e.key)}else if(e.key==='Backspace'){e.preventDefault();padKey('⌫')}else if(e.key==='Escape')padKey('✕')});
 function askPinFor(perm,title,ok){
  if(S.user.role==='owner'||(perm&&can(perm))){
   pinPad(title,p=>{if(p===S.user.pin)ok(S.user);else toast('PIN incorrecto')});return}
@@ -286,9 +289,22 @@ function loginView(){
  $('view').innerHTML=`<div style="max-width:640px;margin:6vh auto;text-align:center">${D.settings.logo?`<img src="${D.settings.logo}" style="max-height:90px">`:''}
  <h1>${esc(bizOf(S.store))}</h1><p class="mute">${esc(storeOf(S.store).name)} · Toca tu nombre y escribe tu PIN</p>
  <div class="who">${emps.map(e=>`<button data-e="${e.id}">${esc(e.name)}</button>`).join('')}</div>
+ <p style="margin-top:20px"><button id="forgot" style="background:none;border:0;text-decoration:underline;color:var(--mute)">¿Olvidaste el PIN de dueña?</button></p>
  ${D.employees.length===1&&D.employees[0].pin==='1234'?'<p class="mute" style="margin-top:20px">Primera vez: el PIN de la dueña es 1234. Cámbialo en Ajustes → Empleados.</p>':''}</div>`;
+ $('forgot').onclick=forgotPin;
  $('view').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const e=D.employees.find(x=>x.id===b.dataset.e);
   pinPad('Hola, '+e.name,p=>{if(p===e.pin){S.user=e;S.lastAct=Date.now();S.costUntil=0;logAct('Inicio de sesión');save();go(e.perms.includes('sell')&&e.role!=='owner'?'sell':'inv')}else toast('PIN incorrecto')})});
+}
+function forgotPin(){
+ const owners=D.employees.filter(e=>e.role==='owner');
+ modal(`<h2>Restablecer PIN de dueña</h2>${SB.cfg?.url?`<p>Escribe el correo y la contraseña de la cuenta de esta tienda (la de Supabase) para confirmar.</p><label>Correo<input id="fp_mail" type="email" autocomplete="username"></label><label style="margin-top:10px">Contraseña<input id="fp_pass" type="password" autocomplete="current-password"></label>`:'<p>Este dispositivo no está sincronizado, así que el PIN se cambia solo aquí.</p>'}
+  <label style="margin-top:10px">Dueña<select id="fp_who">${opts(owners.map(o=>[o.id,o.name]))}</select></label><label style="margin-top:10px">PIN nuevo (4 dígitos)<input id="fp_pin" inputmode="numeric" maxlength="4"></label>
+  <div class="row" style="margin-top:14px"><button class="pri" id="fp_ok">Cambiar PIN</button><button id="fp_x">Cancelar</button></div>`);
+ $('fp_x').onclick=closeModal;
+ $('fp_ok').onclick=async()=>{const pin=$('fp_pin').value.trim();if(!/^\d{4}$/.test(pin))return toast('El PIN debe tener 4 dígitos');
+  if(D.employees.some(x=>x.id!==$('fp_who').value&&x.pin===pin))return toast('Ese PIN ya lo usa otra persona');
+  if(SB.cfg?.url){try{await sbClient();const {error}=await SB.c.auth.signInWithPassword({email:$('fp_mail').value.trim(),password:$('fp_pass').value});if(error)throw error}catch(x){return toast('Correo o contraseña incorrectos')}}
+  const o=D.employees.find(x=>x.id===$('fp_who').value);o.pin=pin;o.active=true;D.log.unshift({t:new Date().toISOString(),u:'(recuperación)',what:'PIN restablecido para '+o.name});save();closeModal();toast('PIN cambiado. Ya puedes entrar.');loginView()};
 }
 function logout(){if(S.user){logAct('Cierre de sesión');save()}S.user=null;S.cart=[];closeModal();loginView()}
 ['click','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>S.lastAct=Date.now(),{passive:true}));
