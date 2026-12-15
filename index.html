@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Joyería Jacob</title>
+<meta name="claude:search" content="Inventory and point of sale app for a jewelry business with three locations. Staff sign in with a PIN, scan or search Code 128 barcodes to open a piece, switch prices between retail and wholesale, ring up cash or card sales and print receipts and labels. Owners see costs behind a PIN, set the daily gold price, run filtered reports and import or export Excel.">
+<meta name="theme-color" content="#14110f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Joyería Jacob">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--panel:light-dark(#f4f4f7,#171927);--line:light-dark(#dcdce3,#2b2e42);--ink:light-dark(#14110f,#ecebf2);--mute:light-dark(#5d5b66,#a3a2b3);--acc:#c9a227;--acc2:light-dark(#8a6a00,#e2c15a);--gold:#c9a227;--ok:#0a7a45;--bad:#c4271f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.1;margin:0 0 .5em}
+h1{font-size:28px}h2{font-size:24px}h3{font-size:19px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{white-space:nowrap;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600}
+button.pri{background:var(--acc);border-color:var(--acc);color:#14110f}
+button.bad{color:var(--bad)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc2);outline-offset:1px}
+button:disabled{opacity:.45;cursor:default}
+input,select,textarea{min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);width:100%}
+textarea{min-height:80px}
+label{display:block;font-size:14px;color:var(--mute);font-weight:500}
+label>input,label>select,label>textarea{margin-top:4px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr))}
+.scroll{overflow-x:auto}
+header{background:#14110f;color:#f4f2ee;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;position:sticky;top:0;z-index:5}
+header .brand{font-family:Spectral,serif;font-size:22px;font-weight:600;margin-inline-end:auto;display:flex;align-items:center;gap:10px}
+header .brand img{height:34px;border-radius:6px}
+header select,header button{background:#26221f;border-color:#3b3531;color:#f4f2ee;width:auto}
+.seg{display:inline-flex;border:1px solid #3b3531;border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:#26221f;color:#cfc9c2}
+.seg button.on{background:var(--gold);color:#14110f}
+nav{display:flex;gap:4px;padding:8px 12px;border-bottom:1px solid var(--line);overflow-x:auto;background:var(--bg);position:sticky;top:var(--hh,58px);z-index:4}
+nav button{background:none;border:0;flex:none}
+nav button.on{background:var(--panel);color:var(--acc2)}
+main{max-width:1240px;margin:0 auto;padding:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.stats{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));margin:12px 0}
+.stat{background:var(--panel);border-radius:12px;padding:12px}
+.stat b{display:block;font-size:22px;font-family:Spectral,serif}
+.stat span{font-size:13px;color:var(--mute)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:start;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:600}
+tr.click{cursor:pointer}tr.click:hover{background:var(--panel)}
+.num{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+.thumb{width:44px;height:44px;border-radius:8px;object-fit:cover;background:var(--line);display:block}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--line)}
+.tag.sold{background:#f3d3d0;color:#7a1a14}.tag.in{background:#cfeedd;color:#0a4f2e}.tag.lay{background:#fbe8b8;color:#5c4300}
+.mute{color:var(--mute);font-size:14px}
+.scanbar{display:flex;gap:8px;margin-bottom:12px}
+.scanbar input{font-size:18px}
+.hidden{display:none!important}
+.cost{border:2px dashed var(--gold);border-radius:12px;padding:12px}
+.price{font-family:Spectral,serif;font-size:32px;font-weight:600}
+.price.alt{font-size:18px;color:var(--mute)}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0}
+dt{color:var(--mute);font-size:14px}dd{margin:0}
+.bc svg{width:100%;max-width:380px;height:auto;background:#fff;padding:6px;border-radius:8px}
+#modal{position:fixed;inset:0;background:rgb(0 0 0/.5);display:none;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto;z-index:20}
+#modal.open{display:flex}
+#modal .box{background:var(--bg);border-radius:16px;padding:20px;width:min(860px,100%);margin:auto 0}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:10px;justify-content:center}
+.pad button{height:64px;font-size:24px}
+.dots{display:flex;gap:12px;justify-content:center;margin:16px 0}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink)}.dots i.f{background:var(--ink)}
+.who{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.who button{height:72px;font-size:18px}
+.bar{height:22px;background:var(--acc);border-radius:4px}
+.bars div.r{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) max-content;gap:8px;align-items:center;margin:4px 0;font-size:14px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#14110f;color:#fff;padding:12px 18px;border-radius:12px;z-index:30;max-width:90vw}
+.split{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.photo{width:100%;max-height:300px;object-fit:contain;border-radius:12px;background:var(--panel)}
+#print{display:none}
+@media print{
+ body>*:not(#print){display:none!important}
+ #print{display:block}
+ body{background:#fff;color:#000}
+}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}header .brand{font-size:18px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header id="top" class="hidden">
+ <div class="brand"><img id="logo" alt="" class="hidden"><span id="bname">Joyería</span></div>
+ <select id="storeSel" aria-label="Tienda de este dispositivo"></select>
+ <div class="seg" role="group" aria-label="Tipo de precio"><button id="pMen" class="on">Menudeo</button><button id="pMay">Mayoreo</button></div>
+ <span id="syncDot" class="mute" style="color:#cfc9c2;font-size:13px"></span>
+ <button id="userBtn"></button>
+</header>
+<nav id="nav" class="hidden"></nav>
+<main id="view"><p>Cargando…</p></main>
+<div id="modal" role="dialog" aria-modal="true"><div class="box" id="mbox"></div></div>
+<div id="print"></div>
+
+<script>
+{
+/* ============ Datos ============ */
+const KEY='joyeria.v1';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dayOf=iso=>{const d=new Date(iso);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const PERMS={sell:'Vender',mayoreo:'Vender a mayoreo',addItem:'Agregar piezas',editItem:'Editar piezas',deleteItem:'Borrar piezas',viewCost:'Ver costo y ganancia',reports:'Ver reportes',voidSale:'Cancelar ventas',settings:'Ajustes y empleados'};
+const ROLES={owner:{n:'Dueña / dueño',p:Object.keys(PERMS)},manager:{n:'Encargado',p:['sell','mayoreo','addItem','editItem','reports']},seller:{n:'Vendedor',p:['sell']}};
+const KARATS=['10k','14k','18k','22k','24k','.925','N/A'];
+const PURITY={'10k':10/24,'14k':14/24,'18k':18/24,'22k':22/24,'24k':1};
+
+const PRICE_DEFAULTS=()=>({fine:{MXN:{gold:2700,silver:25},USD:{gold:135,silver:1.2}},factor:{'10k':0.45,'14k':0.616,'18k':0.75,'22k':0.916,'24k':1,'.925':0.925},linea:{MXN:{'10k':0,'14k':0,'18k':0,'22k':0,'24k':0,'.925':0},USD:{'10k':0,'14k':0,'18k':0,'22k':0,'24k':0,'.925':0}}});
+const LABEL_DEFAULT=()=>({side:22,gap:12,h:13,under:'key',keyPre:'91',keySuf:'00',keySrc:'men',showKarat:true,showWeight:true,showName:false,showPrice:false});
+function migrate(D){
+ if((D.ver||1)<2){const s=D.settings;Object.assign(s,PRICE_DEFAULTS());
+  D.stores.forEach(st=>{st.mkMen=st.id==='us'?60:+s.markupMen||40;st.mkMay=st.id==='us'?60:+s.markupMay||20;if(st.business==null)st.business=st.id==='us'?'Nombre pendiente (EE. UU.)':'';if(st.iva===16)st.iva=0});
+  if(s.business==='Mi Joyería')s.business='Joyería Jacob';
+  if(/^Cambios dentro de los 7 días siguientes con este recibo/.test(s.returnPolicy))s.returnPolicy='Garantía: todas nuestras piezas son de oro 100% garantizado en el kilataje marcado. Si alguna vez una pieza no es del kilataje indicado, le devolvemos su dinero. Cambios: dentro de los 7 días siguientes a la compra, presentando este recibo, con la pieza sin uso, en buen estado y con su etiqueta. No hay devoluciones de dinero, salvo por garantía del oro. Piezas ajustadas, grabadas o hechas sobre pedido no tienen cambio.';
+  if(s.thanks==='¡Gracias por su compra!')s.thanks='¡Gracias por su compra en Joyería Jacob! Oro 100% garantizado.';
+  s.label=LABEL_DEFAULT();D.items.forEach(i=>{if(i.laborPerGram!==undefined&&i.linea===undefined){i.linea=i.laborPerGram;delete i.laborPerGram}});D.ver=2}
+ if(D.ver<3){const gone=new Set(D.items.filter(i=>i.storeId==='us').map(i=>i.id));D.stores=D.stores.filter(s=>s.id!=='us');D.items=D.items.filter(i=>!gone.has(i.id));D.sales=D.sales.filter(s=>s.storeId!=='us');D.ver=3}
+ return D;
+}
+function seed(){
+ const stores=[
+  {id:'t1',name:'Tienda 1',business:'',address:'Palma 30, Centro Joyero, Centro, CDMX',phone:'',currency:'MXN',iva:0,ivaIncluded:true,prefix:'A',isStore:true,printer:'',mkMen:40,mkMay:20},
+  {id:'t2',name:'Tienda 2',business:'',address:'Palma 30, Centro Joyero, Centro, CDMX',phone:'',currency:'MXN',iva:0,ivaIncluded:true,prefix:'B',isStore:true,printer:'',mkMen:40,mkMay:20}];
+ const D={ver:3,stores,
+  settings:{business:'Joyería Jacob',logo:'',returnPolicy:'Garantía: todas nuestras piezas son de oro 100% garantizado en el kilataje marcado. Si alguna vez una pieza no es del kilataje indicado, le devolvemos su dinero. Cambios: dentro de los 7 días siguientes a la compra, presentando este recibo, con la pieza sin uso, en buen estado y con su etiqueta. No hay devoluciones de dinero, salvo por garantía del oro. Piezas ajustadas, grabadas o hechas sobre pedido no tienen cambio.',thanks:'¡Gracias por su compra en Joyería Jacob! Oro 100% garantizado.',
+   ...PRICE_DEFAULTS(),goldDate:today(),
+roundMXN:10,roundUSD:1,autolock:5,
+   label:LABEL_DEFAULT(),receiptWidth:80,
+   categories:'Anillo, Anillo de compromiso, Argolla de matrimonio, Churumbela, Cadena, Gargantilla, Collar, Pulsera, Esclava, Aretes, Arracadas, Broqueles, Dije, Medalla, Juego, Tobillera, Reloj de dama, Otro',
+   metals:'Oro amarillo, Oro blanco, Oro rosa, Oro tricolor, Plata, Platino, Acero, Otro',
+   stones:'Ninguna, Zirconia, Diamante, Esmeralda, Rubí, Zafiro, Perla, Otra'},
+  employees:[{id:'own',name:'Nelly',pin:'1234',role:'owner',perms:ROLES.owner.p.slice(),active:true}],
+  items:[],sales:[],seq:{t1:0,t2:0},rseq:{t1:0,t2:0},log:[]};
+ const demo=[['t1','Cadena cartier','Cadena','Oro amarillo','14k',8.4,'formula',0,0,'Ninguna',0,0,9800,120],
+  ['t1','Anillo solitario','Anillo de compromiso','Oro blanco','14k',3.1,'formula',0,0,'Diamante',1,0.25,14500,650],
+  ['t1','Arracadas lisas','Arracadas','Oro amarillo','10k',4.2,'formula',0,0,'Ninguna',0,0,3900,90],
+  ['t1','Dije Virgen de Guadalupe','Dije','Oro amarillo','14k',2.6,'formula',0,0,'Ninguna',0,0,3100,100],
+  ['t1','Pulsera tenis','Pulsera','Oro blanco','10k',7.9,'fixed',18900,15900,'Zirconia',42,0,11200,0],
+  ['t2','Broqueles corazón','Broqueles','Oro rosa','10k',1.1,'fixed',1890,1490,'Zirconia',2,0,820,0],
+  ['t2','Esclava tejida','Esclava','Oro tricolor','14k',11.3,'formula',0,0,'Ninguna',0,0,14800,150]];
+ demo.forEach((r,i)=>{const [storeId,name,category,metal,karat,weight,mode,pm,py,stoneType,stoneCount,stoneCarat,cost,labor]=r;
+  D.seq[storeId]++;D.items.push({id:uid()+i,code:codeFor(D,storeId),storeId,name,category,metal,karat,weight,mode,priceMen:pm,priceMay:py,linea:labor,laborFixed:0,stoneType,stoneCount,stoneCarat,stoneValue:0,cost,supplier:'Proveedor ejemplo',dateBought:today(),qty:1,status:'in',size:'',notes:'',photo:'',demo:true,created:new Date().toISOString(),history:[]})});
+ return D;
+}
+function codeFor(D,storeId,n){const p={t1:1,t2:2,us:3}[storeId]||9;return String(p)+String(n??D.seq[storeId]).padStart(7,'0')}
+function maxSeq(storeId){const p=String({t1:1,t2:2,us:3}[storeId]||9);let m=+D.seq[storeId]||0;D.items.forEach(i=>{if(i.storeId===storeId&&/^\d{8}$/.test(i.code)&&i.code[0]===p)m=Math.max(m,+i.code.slice(1))});return m}
+async function nextNum(key,floor){if(SB.on){try{const {data,error}=await SB.c.rpc('next_number',{k:key,floor_n:floor});if(!error&&data)return +data}catch(e){}}return floor+1}
+async function newCode(storeId){const n=await nextNum('item:'+storeId,maxSeq(storeId));D.seq[storeId]=Math.max(+D.seq[storeId]||0,n);return codeFor(D,storeId,n)}
+
+let D;
+try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){D=null}
+if(!D||!D.ver)D=seed();else migrate(D);
+/* Toda la escritura pasa por save(): aquí se conectará la base de datos en línea (sincronización). */
+let warned=false;
+function localSave(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){if(!warned&&!SB.on){warned=true;toast('No se pudo guardar en este dispositivo: '+e.message)}}}
+function save(){localSave();if(SB.on)sbPush()}
+
+const SB={cfg:null,c:null,on:false,last:new Map(),dirty:false,busy:false,err:''};
+try{SB.cfg=JSON.parse(localStorage.getItem('joyeria.sb'))}catch(e){}
+localSave();
+const S={user:null,pt:'menudeo',costUntil:0,view:'inv',cart:[],saleType:null,f:{store:'',q:'',cat:'',metal:'',karat:'',status:'in',min:'',max:'',from:'',to:'',sup:'',sort:'created'},page:0,lastAct:Date.now()};
+try{S.store=localStorage.getItem('joyeria.device.store')||'t1'}catch(e){S.store='t1'}
+if(!D.stores.some(s=>s.id===S.store))S.store=D.stores[0].id;
+
+/* ============ Utilidades ============ */
+const $=id=>document.getElementById(id);
+const storeOf=id=>D.stores.find(s=>s.id===id)||D.stores[0];
+const bizOf=id=>storeOf(id).business||D.settings.business;
+const curOf=it=>storeOf(it.storeId).currency;
+const money=(v,cur='MXN')=>new Intl.NumberFormat('es-MX',{style:'currency',currency:cur}).format(+v||0);
+const can=p=>S.user&&(S.user.role==='owner'||S.user.perms.includes(p));
+const costShown=()=>can('viewCost')&&Date.now()<S.costUntil;
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)}
+function rnd(v,cur){const r=cur==='USD'?+D.settings.roundUSD||0:+D.settings.roundMXN||0;return r>0?Math.round(v/r)*r:Math.round(v*100)/100}
+function perGram(it){const cur=curOf(it),s=D.settings;const fine=it.karat==='.925'?+s.fine[cur]?.silver||0:+s.fine[cur]?.gold||0;const f=+s.factor[it.karat]||0;
+ const lin=it.linea!==''&&it.linea!=null?+it.linea:+(s.linea[cur]?.[it.karat])||0;return{fine,f,lin,g:fine*f+lin}}
+function marg(it,t){const st=storeOf(it.storeId);const k=t==='mayoreo'?'mkMay':'mkMen';return it[k]!==''&&it[k]!=null?+it[k]:+st[k]||0}
+function prices(it,over){
+ const cur=curOf(it);
+ if(it.mode==='fixed')return{men:+it.priceMen||0,may:+it.priceMay||+it.priceMen||0,base:null};
+ const w=+it.weight||0,pg=perGram(it),extra=(+it.laborFixed||0)+(+it.stoneValue||0);
+ const calc=m=>rnd(pg.g*(1+m/100)*w+extra,cur);
+ return{men:calc(over??marg(it,'menudeo')),may:calc(over??marg(it,'mayoreo')),base:pg.g*w+extra,pg};
+}
+const priceAt=(it,m)=>it.mode==='fixed'?null:rnd(perGram(it).g*(1+m/100)*(+it.weight||0)+(+it.laborFixed||0)+(+it.stoneValue||0),curOf(it));
+const priceOf=(it,t=S.pt)=>t==='mayoreo'?prices(it).may:prices(it).men;
+const STATUS={in:['En existencia','in'],sold:['Vendido','sold'],lay:['Apartado','lay'],out:['Fuera / consignación','']};
+const tag=st=>`<span class="tag ${STATUS[st]?.[1]||''}">${esc(STATUS[st]?.[0]||st)}</span>`;
+const list=k=>D.settings[k].split(',').map(s=>s.trim()).filter(Boolean);
+const opts=(arr,sel,blank)=>(blank!=null?`<option value="">${esc(blank)}</option>`:'')+arr.map(v=>{const [val,lab]=Array.isArray(v)?v:[v,v];return`<option value="${esc(val)}"${String(val)===String(sel)?' selected':''}>${esc(lab)}</option>`}).join('');
+function logAct(what){D.log.unshift({t:new Date().toISOString(),u:S.user?.name,what});D.log.length=Math.min(D.log.length,2000)}
+
+/* ============ Código de barras Code 128 ============ */
+const C128='212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 311141 411131 211412 211214 211232 2331112'.split(' ');
+function code128(text){
+ let vals;
+ if(/^\d+$/.test(text)&&text.length%2===0&&text.length>=4){vals=[105];for(let i=0;i<text.length;i+=2)vals.push(+text.substr(i,2))}
+ else{vals=[104];for(const ch of text){const c=ch.charCodeAt(0);vals.push(c>=32&&c<=127?c-32:0)}}
+ let sum=vals[0];for(let i=1;i<vals.length;i++)sum+=vals[i]*i;vals.push(sum%103);vals.push(106);
+ return vals.map(v=>C128[v]).join('');
+}
+function barcodeSVG(text,h=50,showText=true){
+ const p=code128(text);const quiet=10;let x=quiet,rects='';
+ for(let i=0;i<p.length;i++){const w=+p[i];if(i%2===0)rects+=`<rect x="${x}" y="0" width="${w}" height="${h}"/>`;x+=w}
+ const W=x+quiet,H=h+(showText?14:0);
+ return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" shape-rendering="crispEdges"><rect width="${W}" height="${H}" fill="#fff"/><g fill="#000">${rects}</g>${showText?`<text x="${W/2}" y="${H-2}" font-size="11" font-family="monospace" text-anchor="middle" fill="#000">${esc(text)}</text>`:''}</svg>`;
+}
+
+/* ============ Impresión ============ */
+function printHTML(html,page){
+ $('print').innerHTML=`<style>@page{${page};margin:0}</style>`+html;
+ setTimeout(()=>{try{window.print()}catch(e){toast('Este navegador no permitió imprimir.')}},60);
+}
+function priceKey(it){const L=D.settings.label;const p=prices(it);const v=L.keySrc==='may'?p.may:L.keySrc==='cost'?+it.cost||0:p.men;return String(L.keyPre||'')+Math.round(v)+String(L.keySuf||'')}
+function labelHTML(it){
+ const L=D.settings.label;const under=L.under==='key'?priceKey(it):it.code;const bits=[];
+ if(L.showKarat&&it.karat&&it.karat!=='N/A')bits.push(`<div style="font-weight:700;font-size:8pt">${esc(it.karat)}</div>`);if(L.showWeight&&it.weight)bits.push(`<div style="font-size:7pt">${esc(it.weight)} g</div>`);
+ if(L.showName)bits.push(`<div>${esc(it.name)}</div>`);if(L.showPrice)bits.push(`<div style="font-weight:700">${esc(money(prices(it).men,curOf(it)))}</div>`);
+ return`<div style="width:${2*L.side+ +L.gap}mm;height:${L.h}mm;display:flex;font:6pt/1.1 Arial,sans-serif;color:#000;page-break-after:always;overflow:hidden">
+  <div style="width:${L.side}mm;height:100%;padding:0.6mm 0.8mm;display:flex;flex-direction:column"><div style="flex:1;min-height:0">${barcodeSVG(it.code,40,false).replace('<svg','<svg style="width:100%;height:100%"')}</div><div style="text-align:center;font:6.5pt monospace;letter-spacing:.2px">${esc(under)}</div></div>
+  <div style="width:${L.gap}mm"></div>
+  <div style="width:${L.side}mm;height:100%;padding:0.6mm 1mm;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">${bits.join('')}</div></div>`;
+}
+function printLabels(items){const L=D.settings.label;printHTML(items.map(labelHTML).join(''),`size:${2*L.side+ +L.gap}mm ${L.h}mm`)}
+function receiptHTML(s){
+ const st=storeOf(s.storeId),cur=st.currency,W=D.settings.receiptWidth;
+ const line=(a,b,bold)=>`<div style="display:flex;justify-content:space-between;gap:4px${bold?';font-weight:700;font-size:13pt':''}"><span>${a}</span><span>${b}</span></div>`;
+ return`<div style="width:${W-6}mm;margin:0 3mm;font:9pt/1.35 Arial,sans-serif;color:#000">
+ <div style="text-align:center">${D.settings.logo?`<img src="${D.settings.logo}" style="max-width:60%;max-height:28mm;filter:grayscale(1)"><br>`:''}
+ <b style="font-size:12pt">${esc(bizOf(s.storeId))}</b><br>${esc(st.name)}<br>${esc(st.address)}${st.phone?'<br>Tel. '+esc(st.phone):''}</div>
+ <hr style="border:0;border-top:1px dashed #000">
+ ${line('Recibo',esc(s.number))}${line('Fecha',esc(new Date(s.date).toLocaleString('es-MX')))}${line('Atendió',esc(s.employee))}${s.customer?line('Cliente',esc(s.customer)):''}${line('Precio',s.priceType==='mayoreo'?'Mayoreo':'Menudeo')}
+ <hr style="border:0;border-top:1px dashed #000">
+ ${s.lines.map(l=>`<div>${esc(l.name)}</div><div style="display:flex;justify-content:space-between;font-size:8pt"><span>${esc(l.code)} · ${esc(l.karat||'')} ${l.weight?esc(l.weight)+' g':''}${l.qty>1?' × '+l.qty:''}</span><span>${esc(money(l.price*l.qty,cur))}</span></div>`).join('')}
+ <hr style="border:0;border-top:1px dashed #000">
+ ${s.discount?line('Descuento','-'+esc(money(s.discount,cur))):''}
+ ${line('Subtotal',esc(money(s.subtotal,cur)))}${s.ivaRate?line(`IVA ${s.ivaRate}%${s.ivaIncluded?' (incluido)':''}`,esc(money(s.iva,cur))):''}
+ ${line('TOTAL',esc(money(s.total,cur)),1)}
+ ${s.payment==='cash'?line('Efectivo',esc(money(s.cashGiven||s.total,cur)))+line('Cambio',esc(money(Math.max(0,(s.cashGiven||s.total)-s.total),cur))):s.payment==='card'?line('Tarjeta',esc(money(s.total,cur))):line('Efectivo',esc(money(s.cash,cur)))+line('Tarjeta',esc(money(s.card,cur)))}
+ <hr style="border:0;border-top:1px dashed #000">
+ <div style="font-size:8pt">${esc(D.settings.returnPolicy)}</div>
+ <div style="text-align:center;margin-top:6px;font-weight:700">${esc(D.settings.thanks)}</div>
+ <div style="text-align:center;font-size:7pt;margin-top:4px">Este recibo no es un comprobante fiscal.</div>
+ ${s.void?'<div style="text-align:center;font-weight:700;font-size:14pt">*** CANCELADO ***</div>':''}<div style="height:8mm"></div></div>`;
+}
+function printReceipt(s){printHTML(receiptHTML(s),`size:${D.settings.receiptWidth}mm auto`)}
+
+/* ============ Modal y PIN ============ */
+function modal(html){delete $('mbox').dataset.item;$('mbox').innerHTML=html;$('modal').classList.add('open');const f=$('mbox').querySelector('[autofocus]');f&&f.focus()}
+function closeModal(){$('modal').classList.remove('open');$('mbox').innerHTML=''}
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+function pinPad(title,onDone){
+ let pin='';
+ const draw=()=>{modal(`<h2 style="text-align:center">${esc(title)}</h2><div class="dots">${[0,1,2,3].map(i=>`<i class="${i<pin.length?'f':''}"></i>`).join('')}</div>
+  <div class="pad">${[1,2,3,4,5,6,7,8,9,'✕',0,'⌫'].map(k=>`<button data-k="${k}" aria-label="${k==='✕'?'Cancelar':k==='⌫'?'Borrar':k}">${k}</button>`).join('')}</div>`);
+  $('mbox').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>key(b.dataset.k))};
+ const key=k=>{if(k==='✕'){closeModal();return}if(k==='⌫')pin=pin.slice(0,-1);else pin+=k;
+  if(pin.length>=4){const p=pin;pin='';closeModal();onDone(p);return}draw()};
+ draw();
+ const kd=e=>{if(!$('modal').classList.contains('open')){document.removeEventListener('keydown',kd);return}if(/^\d$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('⌫');else if(e.key==='Escape')key('✕')};
+ document.addEventListener('keydown',kd);
+}
+function askPinFor(perm,title,ok){
+ if(S.user.role==='owner'||(perm&&can(perm))){
+  pinPad(title,p=>{if(p===S.user.pin)ok(S.user);else toast('PIN incorrecto')});return}
+ pinPad(title+' (PIN de dueño)',p=>{const u=D.employees.find(e=>e.active&&e.pin===p&&(e.role==='owner'||e.perms.includes(perm)));u?ok(u):toast('PIN incorrecto o sin permiso')});
+}
+
+/* ============ Sesión ============ */
+function loginView(){
+ $('top').classList.add('hidden');$('nav').classList.add('hidden');
+ const emps=D.employees.filter(e=>e.active);
+ $('view').innerHTML=`<div style="max-width:640px;margin:6vh auto;text-align:center">${D.settings.logo?`<img src="${D.settings.logo}" style="max-height:90px">`:''}
+ <h1>${esc(bizOf(S.store))}</h1><p class="mute">${esc(storeOf(S.store).name)} · Toca tu nombre y escribe tu PIN</p>
+ <div class="who">${emps.map(e=>`<button data-e="${e.id}">${esc(e.name)}</button>`).join('')}</div>
+ ${D.employees.length===1&&D.employees[0].pin==='1234'?'<p class="mute" style="margin-top:20px">Primera vez: el PIN de la dueña es 1234. Cámbialo en Ajustes → Empleados.</p>':''}</div>`;
+ $('view').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const e=D.employees.find(x=>x.id===b.dataset.e);
+  pinPad('Hola, '+e.name,p=>{if(p===e.pin){S.user=e;S.lastAct=Date.now();S.costUntil=0;logAct('Inicio de sesión');save();go(e.perms.includes('sell')&&e.role!=='owner'?'sell':'inv')}else toast('PIN incorrecto')})});
+}
+function logout(){if(S.user){logAct('Cierre de sesión');save()}S.user=null;S.cart=[];closeModal();loginView()}
+['click','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>S.lastAct=Date.now(),{passive:true}));
+setInterval(()=>{if(S.user&&+D.settings.autolock>0&&Date.now()-S.lastAct>D.settings.autolock*60000)logout();
+ if(S.costUntil&&Date.now()>S.costUntil){S.costUntil=0;rerenderCost()}},1000);
+
+/* ============ Encabezado y navegación ============ */
+const VIEWS=[['inv','Inventario',null],['sell','Vender','sell'],['sales','Ventas',null],['reports','Reportes','reports'],['settings','Ajustes','settings']];
+function chrome(){
+ $('top').classList.remove('hidden');$('nav').classList.remove('hidden');
+ $('bname').textContent=bizOf(S.store);
+ if(D.settings.logo){$('logo').src=D.settings.logo;$('logo').classList.remove('hidden')}else $('logo').classList.add('hidden');
+ $('storeSel').innerHTML=opts(D.stores.map(s=>[s.id,s.name]),S.store);
+ $('userBtn').textContent=S.user.name+' · Salir';
+ $('pMen').classList.toggle('on',S.pt==='menudeo');$('pMay').classList.toggle('on',S.pt==='mayoreo');
+ $('nav').innerHTML=VIEWS.filter(v=>!v[2]||can(v[2])).map(v=>`<button data-v="${v[0]}" class="${S.view===v[0]?'on':''}">${v[1]}</button>`).join('');
+ $('nav').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));
+ document.documentElement.style.setProperty('--hh',$('top').offsetHeight+'px');
+}
+$('storeSel').onchange=e=>{S.store=e.target.value;try{localStorage.setItem('joyeria.device.store',S.store)}catch(x){}S.f.store='';render()};
+$('pMen').onclick=()=>{S.pt='menudeo';render()};
+$('pMay').onclick=()=>{S.pt='mayoreo';render()};
+$('userBtn').onclick=logout;
+function go(v){S.view=v;S.page=0;render()}
+function render(){dot();if(!S.user)return loginView();chrome();({inv:invView,sell:sellView,sales:salesView,reports:reportsView,settings:settingsView}[S.view]||invView)()}
+function rerenderCost(){if(!S.user)return;if($('mbox').dataset.item)itemView($('mbox').dataset.item);if(S.view==='inv'||S.view==='reports')render()}
+
+/* ============ Escáner ============ */
+/* Los lectores USB/Bluetooth escriben el código muy rápido y terminan con Enter. */
+let sbuf='',stime=0;
+document.addEventListener('keydown',e=>{
+ if(!S.user)return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'))return;
+ if($('modal').classList.contains('open')&&!$('mbox').dataset.item)return;
+ const now=Date.now();if(now-stime>80)sbuf='';stime=now;
+ if(e.key==='Enter'){if(sbuf.length>=4){handleScan(sbuf);e.preventDefault()}sbuf='';return}
+ if(e.key.length===1)sbuf+=e.key;
+});
+function findCode(code){code=String(code).trim();return D.items.find(i=>i.code===code)||D.items.find(i=>i.code.toLowerCase()===code.toLowerCase())}
+function handleScan(code){
+ S.costUntil=0;const it=findCode(code);
+ if(!it){toast('No se encontró el código '+code);return}
+ if(S.view==='sell'){closeModal();addToCart(it);return}
+ itemView(it.id);
+}
+let zx=null;
+async function cameraScan(){
+ modal(`<h2>Escanear con cámara</h2><video id="cam" playsinline muted style="width:100%;border-radius:12px;background:#000"></video><p class="mute">Apunta al código de barras de la etiqueta.</p><button id="camX">Cerrar</button>`);
+ let stop=()=>{};$('camX').onclick=()=>{stop();closeModal()};
+ try{
+  if(!window.ZXing){await new Promise((ok,bad)=>{const s=document.createElement('script');s.src='https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';s.onload=ok;s.onerror=bad;document.head.appendChild(s)})}
+  zx=new ZXing.BrowserMultiFormatReader();
+  await zx.decodeFromVideoDevice(undefined,'cam',(res)=>{if(res){const c=res.getText();zx.reset();closeModal();handleScan(c)}});
+  stop=()=>zx&&zx.reset();
+ }catch(e){$('mbox').insertAdjacentHTML('beforeend',`<p class="mute">No se pudo abrir la cámara (${esc(e.message||e)}). Usa el lector o escribe el código.</p>`)}
+}
+
+/* ============ Inventario ============ */
+function filtered(){
+ const f=S.f;const min=f.min===''?null:+f.min,max=f.max===''?null:+f.max;const q=f.q.toLowerCase();
+ let r=D.items.filter(i=>(!f.store||i.storeId===f.store)&&(!f.cat||i.category===f.cat)&&(!f.metal||i.metal===f.metal)&&(!f.karat||i.karat===f.karat)&&(!f.status||i.status===f.status)&&(!f.sup||(i.supplier||'').toLowerCase().includes(f.sup.toLowerCase()))
+  &&(!q||[i.code,i.name,i.category,i.metal,i.notes,i.stoneType].join(' ').toLowerCase().includes(q))
+  &&(min==null||priceOf(i)>=min)&&(max==null||priceOf(i)<=max)&&(!f.from||(i.dateBought||dayOf(i.created))>=f.from)&&(!f.to||(i.dateBought||dayOf(i.created))<=f.to));
+ const k=f.sort;const by={created:i=>i.created,priceU:i=>-priceOf(i),priceD:i=>priceOf(i),weight:i=>-(+i.weight||0),name:i=>i.name.toLowerCase(),profit:i=>-(priceOf(i)-(+i.cost||0)),code:i=>i.code};
+ const fn=by[k]||by.created;r.sort((a,b)=>{const x=fn(a),y=fn(b);return k==='created'?(x<y?1:-1):(x>y?1:x<y?-1:0)});
+ return r;
+}
+function invView(){
+ const f=S.f,r=filtered(),cs=costShown();const PER=100;
+ const tot={};r.forEach(i=>{const c=curOf(i);const t=tot[c]||(tot[c]={n:0,q:0,v:0,cost:0});const q=+i.qty||1;t.n++;t.q+=q;t.v+=priceOf(i)*q;t.cost+=(+i.cost||0)*q});
+ const gw={};r.forEach(i=>{if(i.karat&&i.karat!=='N/A')gw[i.karat]=(gw[i.karat]||0)+(+i.weight||0)*(+i.qty||1)});
+ $('view').innerHTML=`
+ <div class="scanbar"><input id="scan" placeholder="Escanea o escribe código / nombre" autocomplete="off" aria-label="Escanear"><button id="camB">Cámara</button>${can('addItem')?'<button class="pri" id="addB">+ Pieza</button>':''}</div>
+ <details ${Object.entries(f).some(([k,v])=>v&&!['status','sort','q'].includes(k))?'open':''} class="card"><summary style="cursor:pointer;font-weight:600">Filtros</summary>
+ <div class="grid" style="margin-top:10px">
+  <label>Ubicación<select id="fstore">${opts(D.stores.map(s=>[s.id,s.name]),f.store,'Todas')}</select></label>
+  <label>Categoría<select id="fcat">${opts(list('categories'),f.cat,'Todas')}</select></label>
+  <label>Metal<select id="fmetal">${opts(list('metals'),f.metal,'Todos')}</select></label>
+  <label>Kilataje<select id="fkarat">${opts(KARATS,f.karat,'Todos')}</select></label>
+  <label>Estado<select id="fstatus">${opts(Object.entries(STATUS).map(([k,v])=>[k,v[0]]),f.status,'Todos')}</select></label>
+  <label>Proveedor<input id="fsup" value="${esc(f.sup)}"></label>
+  <label>Precio mín.<input id="fmin" type="number" inputmode="decimal" value="${esc(f.min)}"></label>
+  <label>Precio máx.<input id="fmax" type="number" inputmode="decimal" value="${esc(f.max)}"></label>
+  <label>Comprado desde<input id="ffrom" type="date" value="${esc(f.from)}"></label>
+  <label>Comprado hasta<input id="fto" type="date" value="${esc(f.to)}"></label>
+  <label>Ordenar<select id="fsort">${opts([['created','Más recientes'],['priceU','Precio mayor'],['priceD','Precio menor'],['weight','Más pesadas'],['name','Nombre'],['code','Código'],...(cs?[['profit','Mayor ganancia']]:[])],f.sort)}</select></label>
+ </div><div class="row" style="margin-top:10px"><button id="fclear">Limpiar filtros</button>${can('viewCost')?`<button id="costB">${cs?'Ocultar costo':'Mostrar costo'}</button>`:''}<button id="xlsB">Exportar a Excel</button>${can('editItem')?'<button id="lblB">Imprimir etiquetas de la lista</button>':''}</div></details>
+ <div class="stats">${Object.entries(tot).map(([c,t])=>`<div class="stat"><b>${t.n}</b><span>piezas (${c}) · ${t.q} unidades</span></div><div class="stat"><b>${esc(money(t.v,c))}</b><span>valor a ${S.pt}</span></div>${cs?`<div class="stat"><b>${esc(money(t.cost,c))}</b><span>costo total</span></div><div class="stat"><b>${esc(money(t.v-t.cost,c))}</b><span>ganancia posible</span></div>`:''}`).join('')||'<div class="stat"><b>0</b><span>piezas</span></div>'}
+ ${Object.keys(gw).length?`<div class="stat"><b style="font-size:16px">${Object.entries(gw).map(([k,w])=>esc(k)+': '+w.toFixed(2)+' g').join('<br>')}</b><span>peso por kilataje</span></div>`:''}</div>
+ <table class="stack"><thead><tr><th></th><th>Código</th><th>Pieza</th><th>Kilataje</th><th class="num">Peso</th><th class="num">Precio ${S.pt}</th>${cs?'<th class="num">Costo</th>':''}<th>Estado</th></tr></thead><tbody>
+ ${r.slice(S.page*PER,(S.page+1)*PER).map(i=>`<tr class="click" data-i="${i.id}"><td>${i.photo?`<img class="thumb" src="${esc(i.photo)}" alt="">`:''}</td><td>${esc(i.code)}</td><td><b>${esc(i.name)}</b><div class="mute">${esc(i.category)} · ${esc(storeOf(i.storeId).name)}${i.demo?' · ejemplo':''}</div></td><td>${esc(i.karat)}</td><td class="num">${i.weight?esc(i.weight)+' g':''}</td><td class="num">${esc(money(priceOf(i),curOf(i)))}</td>${cs?`<td class="num">${esc(money(i.cost,curOf(i)))}</td>`:''}<td>${tag(i.status)}${(+i.qty||1)>1?' ×'+i.qty:''}</td></tr>`).join('')}
+ </tbody></table>${r.length>PER?`<div class="row" style="margin-top:12px"><button id="prev" ${S.page?'':'disabled'}>Anterior</button><span class="mute">Página ${S.page+1} de ${Math.ceil(r.length/PER)}</span><button id="next" ${(S.page+1)*PER<r.length?'':'disabled'}>Siguiente</button></div>`:''}
+ ${!r.length?'<p class="mute">No hay piezas con estos filtros.</p>':''}`;
+ const sc=$('scan');sc.value=f.q;sc.oninput=()=>{f.q=sc.value;S.page=0;clearTimeout(sc._t);sc._t=setTimeout(()=>{invView();const n=$('scan');n.focus();n.setSelectionRange(n.value.length,n.value.length)},250)};
+ sc.onkeydown=e=>{if(e.key==='Enter'){const it=findCode(sc.value);if(it){f.q='';sc.value='';handleScan(it.code)}}};
+ $('camB').onclick=cameraScan;$('addB')&&($('addB').onclick=()=>itemForm());
+ [['fstore','store'],['fcat','cat'],['fmetal','metal'],['fkarat','karat'],['fstatus','status'],['fsup','sup'],['fmin','min'],['fmax','max'],['ffrom','from'],['fto','to'],['fsort','sort']].forEach(([id,k])=>$(id).onchange=e=>{f[k]=e.target.value;S.page=0;invView()});
+ $('fclear').onclick=()=>{Object.assign(f,{store:'',q:'',cat:'',metal:'',karat:'',status:'in',min:'',max:'',from:'',to:'',sup:'',sort:'created'});invView()};
+ $('costB')&&($('costB').onclick=toggleCost);
+ $('xlsB').onclick=()=>exportItems(r);
+ $('lblB')&&($('lblB').onclick=()=>{printLabels(r)});
+ $('prev')&&($('prev').onclick=()=>{S.page--;invView()});$('next')&&($('next').onclick=()=>{S.page++;invView()});
+ $('view').querySelectorAll('[data-i]').forEach(tr=>tr.onclick=()=>itemView(tr.dataset.i));
+}
+function toggleCost(){const id=$('mbox').dataset.item;if(costShown()){S.costUntil=0;rerenderCost();return}askPinFor('viewCost','Mostrar costo',()=>{S.costUntil=Date.now()+30000;if(id)itemView(id);else rerenderCost()})}
+
+function itemView(id){
+ const it=D.items.find(i=>i.id===id);if(!it)return;const cur=curOf(it),p=prices(it),cs=costShown();
+ const main=S.pt==='mayoreo'?p.may:p.men,alt=S.pt==='mayoreo'?p.men:p.may;
+ modal(`<div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(it.name)}</h2><button id="mx">Cerrar</button></div>
+ <p class="mute">${esc(it.code)} · ${esc(storeOf(it.storeId).name)} · ${tag(it.status)} ${(+it.qty||1)>1?'· '+it.qty+' unidades':''}${it.demo?' · pieza de ejemplo':''}</p>
+ <div class="split"><div>${it.photo?`<img class="photo" src="${it.photo}" alt="">`:''}<div class="bc" style="margin-top:10px">${barcodeSVG(it.code)}</div></div>
+ <div><div class="mute">${S.pt==='mayoreo'?'Mayoreo':'Menudeo'}</div><div class="price">${esc(money(main,cur))}</div>
+ <div class="price alt">${S.pt==='mayoreo'?'Menudeo':'Mayoreo'}: ${esc(money(alt,cur))}</div>
+ <p class="mute">${it.mode==='fixed'?'Precio fijo':`Fórmula · oro fino ${esc(money(p.pg.fine,cur))} (${esc(D.settings.goldDate)}) × ${p.pg.f} + línea ${esc(money(p.pg.lin,cur))} = ${esc(money(p.pg.g,cur))}/g`}</p>
+ ${it.mode==='formula'&&(can('mayoreo')||can('editItem'))?`<div class="card" style="margin:10px 0"><div class="row"><label style="flex:1">Ganancia % ahora<input id="liveM" type="number" inputmode="decimal" value="${marg(it,S.pt)}"></label><div style="flex:1"><div class="mute">Precio con ese %</div><div class="price" id="liveP" style="font-size:26px">${esc(money(main,cur))}</div></div></div>
+ <div class="row" style="margin-top:8px">${can('sell')&&it.status==='in'?'<button id="liveSell">Vender a este precio</button>':''}${can('editItem')?'<button id="liveSave">Guardar este % en la pieza</button>':''}</div></div>`:''}
+ <dl>${[['Categoría',it.category],['Metal',it.metal],['Kilataje',it.karat],['Peso',it.weight?it.weight+' g':''],['Medida',it.size],['Piedras',it.stoneType&&it.stoneType!=='Ninguna'?[it.stoneType+(it.stoneCount?' × '+it.stoneCount:''),it.stoneCarat?it.stoneCarat+' ct':'',it.stoneColor,it.stoneClarity,it.stoneShape,it.stoneDetail].filter(Boolean).join(' · '):''],['Certificado',it.stoneLab?it.stoneLab+(it.stoneCert?' '+it.stoneCert:''):''],['Notas',it.notes]].filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>
+ ${can('viewCost')?(cs?`<div class="cost" style="margin-top:12px"><dl><dt>Costo</dt><dd><b>${esc(money(it.cost,cur))}</b></dd>${p.base!=null?`<dt>Base fórmula</dt><dd>${esc(money(p.base,cur))}</dd>`:''}<dt>Ganancia menudeo</dt><dd>${esc(money(p.men-it.cost,cur))} (${p.men?Math.round((p.men-it.cost)/p.men*100):0}%)</dd><dt>Ganancia mayoreo</dt><dd>${esc(money(p.may-it.cost,cur))} (${p.may?Math.round((p.may-it.cost)/p.may*100):0}%)</dd><dt>Proveedor</dt><dd>${esc(it.supplier)}</dd><dt>Comprado</dt><dd>${esc(it.dateBought)}</dd></dl><p class="mute">Se oculta solo en 30 segundos.</p></div>`:'<div style="margin-top:12px"><button id="costI">Mostrar costo</button></div>'):''}
+ </div></div>
+ <div class="row" style="margin-top:16px">${can('sell')&&it.status==='in'&&storeOf(it.storeId).isStore?'<button class="pri" id="sellI">Agregar a venta</button>':''}${can('editItem')?'<button id="editI">Editar</button>':''}<button id="lblI">Imprimir etiqueta</button>${it.history?.length?'<button id="histI">Historial</button>':''}${can('deleteItem')?'<button class="bad" id="delI">Borrar</button>':''}</div>
+ <div id="histBox"></div>`);
+ $('mbox').dataset.item=id;
+ if($('liveM')){const lm=$('liveM');const lp=()=>{const v=priceAt(it,+lm.value||0);$('liveP').textContent=money(v,cur);return v};lm.oninput=lp;
+  $('liveSell')&&($('liveSell').onclick=()=>{const v=lp();if(v<prices(it).may&&!can('mayoreo'))return toast('Ese precio requiere permiso de encargado');closeModal();addToCart(it,v);go('sell')});
+  $('liveSave')&&($('liveSave').onclick=()=>{const k=S.pt==='mayoreo'?'mkMay':'mkMen';const old=marg(it,S.pt);it[k]=+lm.value;it.history=[{t:new Date().toISOString(),u:S.user.name,what:`Ganancia ${S.pt}: ${old}% → ${it[k]}%`},...(it.history||[])];save();toast('Ganancia guardada');itemView(id)})}
+ $('mx').onclick=closeModal;$('costI')&&($('costI').onclick=toggleCost);
+ $('sellI')&&($('sellI').onclick=()=>{closeModal();addToCart(it);go('sell')});
+ $('editI')&&($('editI').onclick=()=>itemForm(it));$('lblI').onclick=()=>printLabels([it]);
+ $('histI')&&($('histI').onclick=()=>{$('histBox').innerHTML=`<h3 style="margin-top:16px">Historial de cambios</h3><table><tbody>${it.history.map(h=>`<tr><td class="mute">${esc(new Date(h.t).toLocaleString('es-MX'))}</td><td>${esc(h.u)}</td><td>${esc(h.what)}</td></tr>`).join('')}</tbody></table>`});
+ $('delI')&&($('delI').onclick=()=>{confirmModal(`¿Borrar ${it.name} (${it.code})? Esto no se puede deshacer.`,()=>{D.items=D.items.filter(i=>i.id!==id);logAct('Borró '+it.code);save();closeModal();render()})});
+}
+function confirmModal(msg,ok){modal(`<p style="font-size:18px">${esc(msg)}</p><div class="row"><button class="pri bad" id="cy" style="background:var(--bad);border-color:var(--bad);color:#fff">Sí, continuar</button><button id="cn">Cancelar</button></div>`);$('cy').onclick=()=>{closeModal();ok()};$('cn').onclick=closeModal}
+
+const FIELDS={storeId:'Ubicación',name:'Nombre',category:'Categoría',metal:'Metal',karat:'Kilataje',weight:'Peso',size:'Medida',stoneType:'Piedra',stoneCount:'Cant. piedras',stoneCarat:'Quilates',stoneColor:'Color',stoneClarity:'Pureza / claridad',stoneShape:'Forma / corte',stoneLab:'Certificado',stoneCert:'No. de certificado',stoneDetail:'Detalle piedras',stoneValue:'Valor piedras',mode:'Tipo de precio',priceMen:'Precio menudeo',priceMay:'Precio mayoreo',linea:'Línea por gramo',laborFixed:'Extra fijo (hechura, etc.)',mkMen:'Ganancia menudeo %',mkMay:'Ganancia mayoreo %',cost:'Costo',supplier:'Proveedor',dateBought:'Fecha de compra',qty:'Cantidad',status:'Estado',notes:'Notas'};
+function itemForm(it){
+ const isNew=!it;it=it?{...it}:{storeId:S.store,name:'',category:'',metal:'Oro amarillo',karat:'14k',weight:'',size:'',stoneType:'Ninguna',stoneCount:'',stoneCarat:'',stoneColor:'',stoneClarity:'',stoneShape:'',stoneLab:'',stoneCert:'',stoneDetail:'',stoneValue:'',mode:'formula',priceMen:'',priceMay:'',linea:'',laborFixed:'',mkMen:'',mkMay:'',cost:'',supplier:'',dateBought:today(),qty:1,status:'in',notes:'',photo:''};
+ const showCost=can('viewCost');
+ const inp=(k,type='text',extra='')=>`<label>${FIELDS[k]}<input id="f_${k}" type="${type}" ${type==='number'?'inputmode="decimal" step="any"':''} value="${esc(it[k])}" ${extra}></label>`;
+ modal(`<h2>${isNew?'Nueva pieza':'Editar '+esc(it.code)}</h2>
+ <div class="grid">
+  <label>Ubicación<select id="f_storeId">${opts(D.stores.map(s=>[s.id,s.name]),it.storeId)}</select></label>
+  ${inp('name','text','autofocus')}
+  <label>Categoría<select id="f_category">${opts(list('categories'),it.category,'Elegir…')}</select></label>
+  <label>Metal<select id="f_metal">${opts(list('metals'),it.metal)}</select></label>
+  <label>Kilataje<select id="f_karat">${opts(KARATS,it.karat)}</select></label>
+  ${inp('weight','number')}${inp('size')}
+  <label>Piedra<select id="f_stoneType">${opts(list('stones'),it.stoneType)}</select></label>
+  ${inp('stoneCount','number')}${inp('stoneCarat','number')}${inp('stoneColor')}${inp('stoneClarity')}${inp('stoneShape')}
+  <label>Certificado<select id="f_stoneLab">${opts(['IGI','GIA','HRD','AGS','Otro'],it.stoneLab,'Sin certificado')}</select></label>${inp('stoneCert')}${inp('stoneDetail')}
+  ${inp('qty','number')}
+  <label>Estado<select id="f_status">${opts(Object.entries(STATUS).map(([k,v])=>[k,v[0]]),it.status)}</select></label>
+ </div>
+ <h3 style="margin-top:16px">Precio</h3>
+ <div class="row" style="margin-bottom:10px"><label style="display:flex;gap:6px;align-items:center"><input type="radio" name="mode" value="formula" style="width:auto;min-height:0" ${it.mode==='formula'?'checked':''}> Calcular con fórmula</label><label style="display:flex;gap:6px;align-items:center"><input type="radio" name="mode" value="fixed" style="width:auto;min-height:0" ${it.mode==='fixed'?'checked':''}> Precio fijo</label></div>
+ <div class="grid" id="fFixed">${inp('priceMen','number')}${inp('priceMay','number')}</div>
+ <div class="grid" id="fForm">${inp('linea','number')}${inp('mkMen','number')}${inp('mkMay','number')}${inp('laborFixed','number')}${inp('stoneValue','number')}</div>
+ <p id="fPrev" class="card" style="margin-top:10px"></p>
+ ${showCost?`<h3>Compra (solo dueños)</h3><div class="grid">${inp('cost','number')}${inp('supplier')}${inp('dateBought','date')}</div>`:''}
+ <div class="grid" style="margin-top:12px"><label>Foto<input id="f_photo" type="file" accept="image/*"></label><div>${it.photo?`<img id="phPrev" class="thumb" style="width:90px;height:90px" src="${it.photo}"> <button id="phDel" class="bad">Quitar foto</button>`:'<img id="phPrev" class="thumb hidden" style="width:90px;height:90px">'}</div></div>
+ <label style="margin-top:12px">Notas<textarea id="f_notes">${esc(it.notes)}</textarea></label>
+ <div class="row" style="margin-top:16px"><button class="pri" id="fSave">${isNew?'Guardar y crear código':'Guardar cambios'}</button>${isNew?'<button id="fSave2">Guardar e imprimir etiqueta</button>':''}<button id="fCancel">Cancelar</button></div>`);
+ const read=()=>{const o={...it};Object.keys(FIELDS).forEach(k=>{const el=$('f_'+k);if(el)o[k]=el.type==='number'?(el.value===''?'':+el.value):el.value});o.mode=document.querySelector('[name=mode]:checked').value;return o};
+ const upd=()=>{const o=read();$('fFixed').classList.toggle('hidden',o.mode!=='fixed');$('fForm').classList.toggle('hidden',o.mode!=='formula');const cur=storeOf(o.storeId).currency;const p=prices(o);
+  const ph=(k,v)=>{const el=$('f_'+k);if(el)el.placeholder=v};const s0={...o,linea:'',mkMen:'',mkMay:''};ph('linea',perGram(s0).lin+' (general)');ph('mkMen',marg(s0,'menudeo')+'% (tienda)');ph('mkMay',marg(s0,'mayoreo')+'% (tienda)');
+  $('fPrev').innerHTML=`Menudeo <b>${esc(money(p.men,cur))}</b> · Mayoreo <b>${esc(money(p.may,cur))}</b>${o.mode==='formula'?` <span class="mute">· [(oro fino ${esc(money(p.pg.fine,cur))} × ${p.pg.f}) + línea ${esc(money(p.pg.lin,cur))}] × (1 + ganancia) × ${+o.weight||0} g${(+o.laborFixed||0)+(+o.stoneValue||0)?' + extras':''}</span>`:''}${showCost&&o.cost!==''?` · <span class="mute">ganancia menudeo ${esc(money(p.men-o.cost,cur))}</span>`:''}`};
+ $('mbox').querySelectorAll('input,select').forEach(e=>e.addEventListener('input',upd));upd();
+ $('f_photo').onchange=async e=>{const f=e.target.files[0];if(!f)return;it.photo=await uploadPhoto(await shrink(f,600));$('phPrev').src=it.photo;$('phPrev').classList.remove('hidden')};
+ $('phDel')&&($('phDel').onclick=()=>{it.photo='';$('phPrev').classList.add('hidden')});
+ const doSave=async(print)=>{const o=read();o.photo=it.photo;if(!o.name){toast('Escribe un nombre');return}if(!o.category){toast('Elige una categoría');return}
+  if(isNew){$('fSave').disabled=true;o.id=uid();o.code=await newCode(o.storeId);o.created=new Date().toISOString();o.history=[{t:o.created,u:S.user.name,what:'Creada'}];if(!showCost){o.cost='';o.supplier='';}D.items.push(o);logAct('Creó '+o.code)}
+  else{const old=D.items.find(i=>i.id===o.id);const ch=Object.keys(FIELDS).filter(k=>String(old[k]??'')!==String(o[k]??'')).map(k=>k==='cost'?'Costo cambiado':`${FIELDS[k]}: ${old[k]??''} → ${o[k]??''}`);
+   if(old.photo!==o.photo)ch.push('Foto cambiada');o.history=[...(ch.length?[{t:new Date().toISOString(),u:S.user.name,what:ch.join('; ')}]:[]),...(old.history||[])];Object.assign(old,o);logAct('Editó '+o.code)}
+  save();toast(isNew?'Pieza guardada con código '+o.code:'Cambios guardados');itemView(o.id);if(print)printLabels([D.items.find(i=>i.id===o.id)]);if(S.view==='inv')invView()};
+ $('fSave').onclick=()=>doSave(false);$('fSave2')&&($('fSave2').onclick=()=>doSave(true));$('fCancel').onclick=closeModal;
+}
+async function uploadPhoto(dataUrl){if(!SB.on)return dataUrl;try{const blob=await (await fetch(dataUrl)).blob();const path=today()+'/'+uid()+'.jpg';const {error}=await SB.c.storage.from('fotos').upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;return SB.c.storage.from('fotos').getPublicUrl(path).data.publicUrl}catch(e){toast('La foto se guardó solo en este dispositivo');return dataUrl}}
+function shrink(file,max){return new Promise(ok=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.8))};im.src=r.result};r.readAsDataURL(file)})}
+
+/* ============ Vender ============ */
+function addToCart(it,price){
+ if(it.status!=='in'){toast(it.code+' no está disponible ('+STATUS[it.status][0]+')');return}
+ if(!storeOf(it.storeId).isStore&&S.store!==it.storeId){}
+ const inCart=S.cart.filter(l=>l.id===it.id).reduce((a,l)=>a+l.qty,0);
+ if(inCart>=(+it.qty||1)){toast('Ya están todas las unidades en la venta');return}
+ const ex=S.cart.find(l=>l.id===it.id);if(ex){ex.qty++;if(price!=null)ex.price=price}else S.cart.push({id:it.id,qty:1,price:price??null});
+ toast('Agregado: '+it.name);if(S.view==='sell')sellView();
+}
+function cartCalc(){
+ const st=storeOf(S.store);const lines=S.cart.map(l=>{const it=D.items.find(i=>i.id===l.id);return{...l,it,unit:l.price!=null?l.price:priceOf(it)}}).filter(l=>l.it);
+ const gross=lines.reduce((a,l)=>a+l.unit*l.qty,0);const disc=+S.disc||0;const net=Math.max(0,gross-disc);const r=(+st.iva||0)/100;
+ let iva,total;if(st.ivaIncluded){total=net;iva=net-net/(1+r)}else{iva=net*r;total=net+iva}
+ return{st,lines,gross,disc,net,iva:Math.round(iva*100)/100,total:Math.round(total*100)/100,cur:st.currency};
+}
+function sellView(){
+ const c=cartCalc();const cur=c.cur;
+ $('view').innerHTML=`<h1>Venta · ${esc(c.st.name)}</h1>
+ ${!c.st.isStore?'<p class="card">Esta ubicación es un inventario personal. Puedes registrar una venta aquí; el recibo usará sus datos.</p>':''}
+ <div class="scanbar"><input id="scan" placeholder="Escanea la etiqueta o escribe el código" autofocus autocomplete="off" aria-label="Escanear"><button id="camB">Cámara</button></div>
+ <div class="split"><div>
+ <table class="stack"><thead><tr><th>Pieza</th><th class="num">Cant.</th><th class="num">Precio</th><th></th></tr></thead><tbody>
+ ${c.lines.map((l,i)=>`<tr><td><b>${esc(l.it.name)}</b><div class="mute">${esc(l.it.code)} · ${esc(l.it.karat)} ${l.it.weight?esc(l.it.weight)+' g':''}${l.it.storeId!==S.store?' · de '+esc(storeOf(l.it.storeId).name):''}</div></td><td class="num">${l.qty}</td><td class="num">${esc(money(l.unit*l.qty,cur))}${l.price!=null?'<div class="mute">precio ajustado</div>':''}</td><td><div class="row" style="justify-content:flex-end"><button data-p="${i}">Precio</button><button class="bad" data-r="${i}" aria-label="Quitar">✕</button></div></td></tr>`).join('')}
+ </tbody></table>${!c.lines.length?'<p class="mute">Escanea una pieza para empezar.</p>':''}</div>
+ <div class="card"><div class="row" style="justify-content:space-between"><span>Precio de la venta</span><b>${S.pt==='mayoreo'?'Mayoreo':'Menudeo'}</b></div>
+ <label style="margin-top:10px">Cliente (opcional)<input id="cust" value="${esc(S.cust||'')}"></label>
+ <label style="margin-top:10px">Descuento (${cur})<input id="disc" type="number" inputmode="decimal" value="${esc(S.disc||'')}"></label>
+ <dl style="margin:14px 0"><dt>Subtotal</dt><dd class="num">${esc(money(c.net,cur))}</dd>${c.st.iva?`<dt>IVA ${c.st.iva}%${c.st.ivaIncluded?' incluido':''}</dt><dd class="num">${esc(money(c.iva,cur))}</dd>`:''}<dt><b>Total</b></dt><dd class="num price">${esc(money(c.total,cur))}</dd></dl>
+ <div class="row"><button class="pri" id="payCash" ${c.lines.length?'':'disabled'}>Efectivo</button><button class="pri" id="payCard" ${c.lines.length?'':'disabled'}>Tarjeta</button><button id="payMix" ${c.lines.length?'':'disabled'}>Mixto</button><button id="clr" ${c.lines.length?'':'disabled'}>Vaciar</button></div>
+ <p class="mute">Para tarjeta, cobra primero en tu terminal y luego toca Tarjeta.</p></div></div>`;
+ const sc=$('scan');sc.onkeydown=e=>{if(e.key==='Enter'){const v=sc.value.trim();sc.value='';const it=findCode(v)||D.items.find(i=>i.status==='in'&&i.name.toLowerCase().includes(v.toLowerCase()));it?addToCart(it):toast('No se encontró '+v)}};
+ $('camB').onclick=cameraScan;
+ $('cust').oninput=e=>S.cust=e.target.value;
+ $('disc').onchange=e=>{S.disc=e.target.value;sellView()};
+ $('view').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.cart.splice(+b.dataset.r,1);sellView()});
+ $('view').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const l=S.cart[+b.dataset.p];const it=D.items.find(i=>i.id===l.id);
+  modal(`<h3>Precio de ${esc(it.name)}</h3><p class="mute">Menudeo ${esc(money(prices(it).men,cur))} · Mayoreo ${esc(money(prices(it).may,cur))}</p><label>Precio por unidad<input id="np" type="number" inputmode="decimal" value="${l.price??priceOf(it)}" autofocus></label><div class="row" style="margin-top:12px"><button class="pri" id="npOk">Aplicar</button><button id="npReset">Usar precio normal</button></div>`);
+  $('npOk').onclick=()=>{const v=+$('np').value;if(v<prices(it).may&&!can('mayoreo')){toast('Ese precio requiere permiso de encargado');return}l.price=v;closeModal();sellView()};$('npReset').onclick=()=>{l.price=null;closeModal();sellView()}});
+ $('clr').onclick=()=>{S.cart=[];S.disc='';S.cust='';sellView()};
+ $('payCash').onclick=()=>{modal(`<h2>Efectivo</h2><p class="price">${esc(money(c.total,cur))}</p><label>Recibido<input id="given" type="number" inputmode="decimal" autofocus></label><p id="chg" class="price alt"></p><div class="row"><button class="pri" id="ok">Terminar e imprimir</button><button id="ok2">Terminar sin imprimir</button></div>`);
+  $('given').oninput=()=>{const g=+$('given').value;$('chg').textContent=g?'Cambio: '+money(Math.max(0,g-c.total),cur):''};
+  $('ok').onclick=()=>finish('cash',{cashGiven:+$('given').value||c.total},true);$('ok2').onclick=()=>finish('cash',{cashGiven:+$('given').value||c.total},false)};
+ $('payCard').onclick=()=>{modal(`<h2>Tarjeta</h2><p class="price">${esc(money(c.total,cur))}</p><p>¿Ya se aprobó el cobro en la terminal?</p><div class="row"><button class="pri" id="ok">Sí, terminar e imprimir</button><button id="ok2">Terminar sin imprimir</button><button id="no">Volver</button></div>`);
+  $('ok').onclick=()=>finish('card',{},true);$('ok2').onclick=()=>finish('card',{},false);$('no').onclick=closeModal};
+ $('payMix').onclick=()=>{modal(`<h2>Pago mixto</h2><p class="price">${esc(money(c.total,cur))}</p><label>Efectivo<input id="mc" type="number" inputmode="decimal" autofocus></label><p id="mrest" class="mute"></p><div class="row"><button class="pri" id="ok">Terminar e imprimir</button></div>`);
+  $('mc').oninput=()=>$('mrest').textContent='Tarjeta: '+money(Math.max(0,c.total-(+$('mc').value||0)),cur);
+  $('ok').onclick=()=>{const cash=Math.min(c.total,+$('mc').value||0);finish('mixed',{cash,card:Math.round((c.total-cash)*100)/100},true)}};
+}
+let finishing=false;
+async function finish(payment,extra,print){
+ if(finishing)return;const c=cartCalc();
+ for(const l of c.lines){if(l.it.status!=='in'||(+l.it.qty||1)<l.qty){toast(l.it.code+' ya no está disponible');closeModal();return}}
+ if(S.pt==='mayoreo'&&!can('mayoreo')){toast('No tienes permiso para vender a mayoreo');return}
+ finishing=true;
+ try{
+ const rfloor=Math.max(+D.rseq[S.store]||0,...D.sales.filter(s=>s.storeId===S.store).map(s=>+String(s.number).split('-').pop()||0));
+ const n=await nextNum('sale:'+S.store,rfloor);D.rseq[S.store]=Math.max(rfloor,n);
+ const sale={id:uid(),number:c.st.prefix+'-'+String(n).padStart(6,'0'),storeId:S.store,date:new Date().toISOString(),employeeId:S.user.id,employee:S.user.name,customer:S.cust||'',priceType:S.pt,
+  lines:c.lines.map(l=>({itemId:l.it.id,code:l.it.code,name:l.it.name,category:l.it.category,karat:l.it.karat,metal:l.it.metal,weight:l.it.weight,qty:l.qty,price:l.unit,list:priceOf(l.it),cost:+l.it.cost||0,fromStore:l.it.storeId})),
+  discount:c.disc,subtotal:Math.round(c.net*100)/100,ivaRate:+c.st.iva||0,ivaIncluded:c.st.ivaIncluded,iva:c.iva,total:c.total,payment,...extra,currency:c.cur,void:false};
+ const upd=c.lines.map(l=>{const it={...l.it};const q=(+it.qty||1)-l.qty;if(q<=0){it.status='sold';it.qty=1}else it.qty=q;it.history=[{t:sale.date,u:S.user.name,what:`Vendida en ${sale.number} por ${money(l.unit,c.cur)}`},...(it.history||[])];return{l,it}});
+ if(SB.on){
+  const {error}=await SB.c.rpc('commit_sale',{sale,items:upd.map(({l,it})=>({id:it.id,code:it.code,take:l.qty,data:it}))});
+  if(error&&/NO_DISPONIBLE/.test(error.message)){toast('Otra persona ya vendió '+error.message.replace(/.*NO_DISPONIBLE\s*/,'')+'. Revisa la venta.');closeModal();await sbPull();sellView();return}
+  if(!error){upd.forEach(({it})=>SB.last.set('i:'+it.id,JSON.stringify(it)));SB.last.set('s:'+sale.id,JSON.stringify(sale))}
+  else SB.dirty=true;
+ }
+ upd.forEach(({l,it})=>Object.assign(l.it,it));
+ D.sales.unshift(sale);logAct('Venta '+sale.number);save();
+ S.cart=[];S.disc='';S.cust='';closeModal();toast('Venta '+sale.number+' registrada');if(print)printReceipt(sale);sellView();
+ }finally{finishing=false}
+}
+
+/* ============ Ventas ============ */
+function salesFiltered(f){return D.sales.filter(s=>(!f.store||s.storeId===f.store)&&(!f.emp||s.employeeId===f.emp)&&(!f.from||dayOf(s.date)>=f.from)&&(!f.to||dayOf(s.date)<=f.to)&&(!f.pay||s.payment===f.pay))}
+S.sf={store:'',emp:'',from:today(),to:today(),pay:''};
+function salesView(){
+ const f=S.sf;if(!can('reports')){f.emp=S.user.id}
+ const r=salesFiltered(f);const PAY={cash:'Efectivo',card:'Tarjeta',mixed:'Mixto'};
+ $('view').innerHTML=`<h1>Ventas</h1><div class="grid card">
+ <label>Desde<input type="date" id="sf_from" value="${f.from}"></label><label>Hasta<input type="date" id="sf_to" value="${f.to}"></label>
+ <label>Ubicación<select id="sf_store">${opts(D.stores.map(s=>[s.id,s.name]),f.store,'Todas')}</select></label>
+ ${can('reports')?`<label>Empleado<select id="sf_emp">${opts(D.employees.map(e=>[e.id,e.name]),f.emp,'Todos')}</select></label>`:''}
+ <label>Pago<select id="sf_pay">${opts(Object.entries(PAY),f.pay,'Todos')}</select></label></div>
+ <table class="stack" style="margin-top:12px"><thead><tr><th>Recibo</th><th>Fecha</th><th>Atendió</th><th>Piezas</th><th>Pago</th><th class="num">Total</th><th></th></tr></thead><tbody>
+ ${r.map(s=>`<tr${s.void?' style="opacity:.5"':''}><td>${esc(s.number)}${s.void?' <span class="tag sold">Cancelada</span>':''}</td><td>${esc(new Date(s.date).toLocaleString('es-MX',{dateStyle:'short',timeStyle:'short'}))}</td><td>${esc(s.employee)}</td><td>${s.lines.map(l=>esc(l.name)).join(', ')}</td><td>${PAY[s.payment]}</td><td class="num">${esc(money(s.total,s.currency))}</td><td><div class="row" style="justify-content:flex-end"><button data-rp="${s.id}">Reimprimir</button>${can('voidSale')&&!s.void?`<button class="bad" data-v="${s.id}">Cancelar</button>`:''}</div></td></tr>`).join('')}
+ </tbody></table>${!r.length?'<p class="mute">No hay ventas en este periodo.</p>':''}`;
+ ['from','to','store','emp','pay'].forEach(k=>$('sf_'+k)&&($('sf_'+k).onchange=e=>{f[k]=e.target.value;salesView()}));
+ $('view').querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>printReceipt(D.sales.find(s=>s.id===b.dataset.rp)));
+ $('view').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const s=D.sales.find(x=>x.id===b.dataset.v);confirmModal(`¿Cancelar la venta ${s.number}? Las piezas regresan al inventario.`,()=>{
+  s.void=true;s.voidBy=S.user.name;s.voidAt=new Date().toISOString();s.lines.forEach(l=>{const it=D.items.find(i=>i.id===l.itemId);if(!it)return;if(it.status==='sold'){it.status='in';it.qty=l.qty}else it.qty=(+it.qty||0)+l.qty;it.history=[{t:s.voidAt,u:S.user.name,what:'Regresó por cancelación de '+s.number},...(it.history||[])]});logAct('Canceló '+s.number);save();salesView()})});
+}
+
+/* ============ Reportes ============ */
+S.rf={from:today().slice(0,8)+'01',to:today(),store:'',emp:'',cat:''};
+function bars(obj,cur,fmt){const e=Object.entries(obj).sort((a,b)=>b[1]-a[1]);const mx=Math.max(1,...e.map(x=>x[1]));return`<div class="bars">${e.map(([k,v])=>`<div class="r"><span>${esc(k)}</span><div><div class="bar" style="width:${(v/mx*100).toFixed(1)}%"></div></div><span class="num">${esc(fmt?fmt(v):money(v,cur))}</span></div>`).join('')||'<p class="mute">Sin datos</p>'}</div>`}
+function reportsView(){
+ const f=S.rf,cs=costShown();
+ const sales=salesFiltered({...f,pay:''}).filter(s=>!s.void);
+ const byCur={};
+ sales.forEach(s=>{const c=s.currency;const R=byCur[c]||(byCur[c]={n:0,rev:0,iva:0,cost:0,pay:{},day:{},cat:{},emp:{},store:{},karat:{},items:0,grams:0});
+  const lines=s.lines.filter(l=>!f.cat||l.category===f.cat);if(!lines.length)return;
+  const share=s.lines.reduce((a,l)=>a+l.price*l.qty,0)||1;const factor=s.total/share;
+  R.n++;lines.forEach(l=>{const v=l.price*l.qty*factor;R.rev+=v;R.cost+=l.cost*l.qty;R.items+=l.qty;R.grams+=(+l.weight||0)*l.qty;
+   R.cat[l.category]=(R.cat[l.category]||0)+v;R.karat[l.karat]=(R.karat[l.karat]||0)+v;R.emp[s.employee]=(R.emp[s.employee]||0)+v;R.store[storeOf(s.storeId).name]=(R.store[storeOf(s.storeId).name]||0)+v;
+   const d=dayOf(s.date);R.day[d]=(R.day[d]||0)+v;const pk={cash:'Efectivo',card:'Tarjeta',mixed:'Mixto'}[s.payment];R.pay[pk]=(R.pay[pk]||0)+v});
+  R.iva+=s.iva*(lines.length/s.lines.length)});
+ const inv={};D.items.filter(i=>i.status==='in'&&(!f.store||i.storeId===f.store)&&(!f.cat||i.category===f.cat)).forEach(i=>{const c=curOf(i);const I=inv[c]||(inv[c]={n:0,men:0,may:0,cost:0,old:[]});const q=+i.qty||1;I.n+=q;I.men+=prices(i).men*q;I.may+=prices(i).may*q;I.cost+=(+i.cost||0)*q;
+  const age=(Date.now()-new Date(i.dateBought||i.created))/864e5;if(age>180)I.old.push([i,Math.round(age)])});
+ $('view').innerHTML=`<h1>Reportes</h1><div class="grid card">
+ <label>Desde<input type="date" id="rf_from" value="${f.from}"></label><label>Hasta<input type="date" id="rf_to" value="${f.to}"></label>
+ <label>Ubicación<select id="rf_store">${opts(D.stores.map(s=>[s.id,s.name]),f.store,'Todas')}</select></label>
+ <label>Empleado<select id="rf_emp">${opts(D.employees.map(e=>[e.id,e.name]),f.emp,'Todos')}</select></label>
+ <label>Categoría<select id="rf_cat">${opts(list('categories'),f.cat,'Todas')}</select></label>
+ <div class="row" style="align-items:end">${can('viewCost')?`<button id="costB">${cs?'Ocultar costo':'Mostrar costo'}</button>`:''}<button id="xlsR">Exportar ventas a Excel</button></div></div>
+ ${Object.entries(byCur).map(([c,R])=>`<h2 style="margin-top:20px">Ventas en ${c}</h2><div class="stats">
+  <div class="stat"><b>${esc(money(R.rev,c))}</b><span>vendido (${R.n} ventas, ${R.items} piezas)</span></div>
+  <div class="stat"><b>${esc(money(R.iva,c))}</b><span>IVA</span></div>
+  <div class="stat"><b>${R.grams.toFixed(2)} g</b><span>oro vendido</span></div>
+  ${cs?`<div class="stat"><b>${esc(money(R.cost,c))}</b><span>costo de lo vendido</span></div><div class="stat"><b>${esc(money(R.rev-R.iva-R.cost,c))}</b><span>ganancia (sin IVA)</span></div>`:''}</div>
+  <div class="split"><div class="card"><h3>Por día</h3>${bars(R.day,c)}</div><div class="card"><h3>Por forma de pago</h3>${bars(R.pay,c)}</div>
+  <div class="card"><h3>Por categoría</h3>${bars(R.cat,c)}</div><div class="card"><h3>Por empleado</h3>${bars(R.emp,c)}</div>
+  <div class="card"><h3>Por tienda</h3>${bars(R.store,c)}</div><div class="card"><h3>Por kilataje</h3>${bars(R.karat,c)}</div></div>`).join('')||'<p class="card" style="margin-top:14px">No hay ventas en este periodo.</p>'}
+ ${Object.entries(inv).map(([c,I])=>`<h2 style="margin-top:24px">Inventario en existencia (${c})</h2><div class="stats">
+  <div class="stat"><b>${I.n}</b><span>unidades</span></div><div class="stat"><b>${esc(money(I.men,c))}</b><span>valor a menudeo</span></div><div class="stat"><b>${esc(money(I.may,c))}</b><span>valor a mayoreo</span></div>
+  ${cs?`<div class="stat"><b>${esc(money(I.cost,c))}</b><span>costo</span></div>`:''}</div>
+  ${I.old.length?`<div class="card"><h3>Piezas con más de 6 meses sin venderse</h3><table class="stack"><thead><tr><th>Código</th><th>Pieza</th><th class="num">Días</th></tr></thead><tbody>${I.old.sort((a,b)=>b[1]-a[1]).slice(0,30).map(([i,d])=>`<tr class="click" data-i="${i.id}"><td>${esc(i.code)}</td><td>${esc(i.name)}</td><td class="num">${d}</td></tr>`).join('')}</tbody></table></div>`:''}`).join('')}`;
+ ['from','to','store','emp','cat'].forEach(k=>$('rf_'+k).onchange=e=>{f[k]=e.target.value;reportsView()});
+ $('costB')&&($('costB').onclick=toggleCost);
+ $('xlsR').onclick=()=>exportSales(sales);
+ $('view').querySelectorAll('[data-i]').forEach(tr=>tr.onclick=()=>itemView(tr.dataset.i));
+}
+
+/* ============ Excel ============ */
+async function xlsx(){if(window.XLSX)return XLSX;await new Promise((ok,bad)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=()=>bad(new Error('No se pudo cargar el módulo de Excel'));document.head.appendChild(s)});return XLSX}
+const COLS=[['code','Código'],['storeId','Ubicación'],['name','Nombre'],['category','Categoría'],['metal','Metal'],['karat','Kilataje'],['weight','Peso (g)'],['size','Medida'],['stoneType','Piedra'],['stoneCount','Cant. piedras'],['stoneCarat','Quilates'],['stoneColor','Color piedra'],['stoneClarity','Claridad'],['stoneShape','Forma'],['stoneLab','Certificado'],['stoneCert','No. de certificado'],['stoneDetail','Detalle piedras'],['mkMen','Ganancia menudeo %'],['mkMay','Ganancia mayoreo %'],['stoneValue','Valor piedras'],['mode','Tipo de precio (formula/fijo)'],['priceMen','Precio menudeo'],['priceMay','Precio mayoreo'],['linea','Línea por gramo'],['laborFixed','Extra fijo'],['cost','Costo'],['supplier','Proveedor'],['dateBought','Fecha de compra'],['qty','Cantidad'],['status','Estado'],['notes','Notas']];
+function download(wb,name){try{XLSX.writeFile(wb,name)}catch(e){toast('Este navegador no permitió descargar el archivo.')}}
+async function exportItems(items){try{await xlsx()}catch(e){return toast(e.message)}const cs=can('viewCost');
+ const rows=items.map(i=>{const o={};COLS.forEach(([k,h])=>{if(!cs&&['cost','supplier'].includes(k))return;o[h]=k==='storeId'?storeOf(i.storeId).name:k==='mode'?(i.mode==='fixed'?'fijo':'formula'):k==='status'?STATUS[i.status]?.[0]:i[k]});const p=prices(i);o['Menudeo actual']=p.men;o['Mayoreo actual']=p.may;o['Moneda']=curOf(i);return o});
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Inventario');download(wb,'inventario-'+today()+'.xlsx')}
+async function exportSales(sales){try{await xlsx()}catch(e){return toast(e.message)}const cs=can('viewCost');
+ const rows=[];sales.forEach(s=>s.lines.forEach(l=>rows.push({Recibo:s.number,Fecha:new Date(s.date).toLocaleString('es-MX'),Tienda:storeOf(s.storeId).name,Empleado:s.employee,Cliente:s.customer,Precio:s.priceType,Código:l.code,Pieza:l.name,Categoría:l.category,Kilataje:l.karat,'Peso (g)':l.weight,Cantidad:l.qty,'Precio unitario':l.price,...(cs?{Costo:l.cost}:{}),Pago:s.payment,'Total recibo':s.total,'IVA recibo':s.iva,Moneda:s.currency})));
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Ventas');download(wb,'ventas-'+today()+'.xlsx')}
+async function template(){await xlsx();const wb=XLSX.utils.book_new();const h=COLS.filter(c=>c[0]!=='code').map(c=>c[1]);XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([h,['Tienda 1','Cadena cartier','Cadena','Oro amarillo','14k',8.4,'','Ninguna','','','','','formula','','',120,'',9800,'Proveedor X',today(),1,'En existencia','']]),'Piezas');download(wb,'plantilla-inventario.xlsx')}
+async function importFile(file){
+ try{await xlsx()}catch(e){return toast(e.message)}
+ const wb=XLSX.read(await file.arrayBuffer(),{cellDates:true});const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
+ const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');
+ const map={};COLS.forEach(([k,h])=>{map[norm(h)]=k;map[norm(k)]=k});Object.assign(map,{igi:'stoneCert',certificado:'stoneCert',linea:'linea',peso:'weight',precio:'priceMen',nombre:'name',descripcion:'name',kilates:'karat',kt:'karat',cantidad:'qty',tienda:'storeId'});
+ const out=[];let skipped=0;
+ rows.forEach(r=>{const o={storeId:S.store,mode:'formula',status:'in',qty:1,stoneType:'Ninguna',metal:'Oro amarillo',karat:'14k'};
+  Object.entries(r).forEach(([h,v])=>{const k=map[norm(h)];if(!k||v==='')return;o[k]=v});
+  if(!o.name){skipped++;return}
+  const st=D.stores.find(s=>norm(s.name)===norm(o.storeId)||s.id===o.storeId);o.storeId=st?st.id:S.store;
+  o.mode=/fij|fix/i.test(o.mode)?'fixed':'formula';if(o.mode==='formula'&&o.priceMen&&!o.weight)o.mode='fixed';
+  const sk=Object.entries(STATUS).find(([k,v])=>norm(v[0])===norm(o.status)||k===o.status);o.status=sk?sk[0]:'in';
+  if(o.karat&&/^\d+$/.test(String(o.karat)))o.karat=o.karat+'k';
+  if(o.dateBought instanceof Date)o.dateBought=dayOf(o.dateBought.toISOString());
+  ['weight','stoneCount','stoneCarat','stoneValue','priceMen','priceMay','linea','laborFixed','cost','qty'].forEach(k=>{if(o[k]!==undefined&&o[k]!=='')o[k]=+String(o[k]).replace(/[$,\s]/g,'')||0});
+  out.push(o)});
+ confirmModal(`Se van a agregar ${out.length} piezas${skipped?` (${skipped} filas sin nombre se omiten)`:''}. Cada una recibe su código nuevo.`,()=>{
+  const now=new Date().toISOString();(async()=>{for(const o of out){if(o.code&&findCode(String(o.code)))delete o.code;const code=o.code?String(o.code):await newCode(o.storeId);D.items.push({...o,id:uid(),code,created:now,history:[{t:now,u:S.user.name,what:'Importada de Excel'}]})}
+  logAct('Importó '+out.length+' piezas');save();toast(out.length+' piezas importadas');S.f.sort='created';go('inv')})()});
+}
+
+/* ============ Sincronización (Supabase) ============ */
+const SB_URL='https://ltwqfnqviiwfwdprstew.supabase.co',SB_KEY='sb_publishable_XRYscqsYEKDJIPV3Darm1A_kOTijUvX';
+const SBLIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js';
+function docsOf(){const out=[['meta','meta',{stores:D.stores,settings:D.settings}]];D.items.forEach(i=>out.push(['i:'+i.id,'item',i]));D.sales.forEach(s=>out.push(['s:'+s.id,'sale',s]));D.employees.forEach(e=>out.push(['e:'+e.id,'emp',e]));return out}
+function dot(){const d=$('syncDot');if(!d)return;d.textContent=!SB.cfg?.url?'':SB.on?(SB.err?'● Sin conexión':SB.dirty||SB.busy?'● Sincronizando…':'● En línea'):'● Sin sincronizar';d.style.color=SB.on&&!SB.err?'#7fd6a4':'#f0b36b'}
+async function loadLib(){if(window.supabase)return;await new Promise((ok,bad)=>{const s=document.createElement('script');s.src=SBLIB;s.onload=ok;s.onerror=()=>bad(new Error('No se pudo cargar Supabase (¿sin internet?)'));document.head.appendChild(s)})}
+async function sbClient(){await loadLib();if(!SB.c)SB.c=supabase.createClient(SB.cfg.url,SB.cfg.key,{auth:{persistSession:true,storageKey:'joyeria.sb.auth'}});return SB.c}
+async function sbStart(){
+ if(!SB.cfg?.url){dot();return}
+ try{await sbClient();const {data:{session}}=await SB.c.auth.getSession();if(!session){SB.err='Falta iniciar la sesión de este dispositivo (Ajustes → Sincronización)';dot();return}
+  await sbPull(true);
+  if(!SB.ch)SB.ch=SB.c.channel('docs').on('postgres_changes',{event:'*',schema:'public',table:'docs'},p=>sbApply(p.eventType==='DELETE'?p.old:p.new,p.eventType==='DELETE')).subscribe();
+  if(!SB.timer)SB.timer=setInterval(()=>{if(SB.dirty||SB.err)sbPush()},15000);
+  window.addEventListener('online',()=>sbPush());
+ }catch(e){SB.err=e.message||String(e)}dot();
+}
+async function sbPull(initial){
+ let rows=[];for(let from=0;;from+=1000){const {data,error}=await SB.c.from('docs').select('id,kind,data').order('id').range(from,from+999);if(error)throw error;rows=rows.concat(data);if(data.length<1000)break}
+ SB.on=true;
+ if(!rows.length&&initial){SB.last=new Map();await sbPush();return}
+ const n={ver:1,stores:D.stores,settings:D.settings,employees:[],items:[],sales:[],seq:D.seq,rseq:D.rseq,log:D.log};
+ rows.forEach(r=>{if(r.kind==='meta'){n.stores=r.data.stores;n.settings=r.data.settings}else if(r.kind==='item')n.items.push(r.data);else if(r.kind==='sale')n.sales.push(r.data);else if(r.kind==='emp')n.employees.push(r.data)});
+ n.sales.sort((a,b)=>a.date<b.date?1:-1);n.items.sort((a,b)=>a.created<b.created?-1:1);
+ if(!n.employees.length)n.employees=D.employees;
+ D=n;SB.last=new Map(rows.map(r=>[r.id,JSON.stringify(r.data)]));SB.err='';
+ if(S.user)S.user=D.employees.find(e=>e.id===S.user.id&&e.active)||null;
+ localSave();refresh();
+}
+function sbApply(r,del){
+ if(!r||!r.id)return;const id=r.id,[k,x]=id.split(':');
+ if(del){if(!SB.last.has(id))return;SB.last.delete(id);if(k==='i')D.items=D.items.filter(i=>i.id!==x);if(k==='s')D.sales=D.sales.filter(i=>i.id!==x);if(k==='e')D.employees=D.employees.filter(i=>i.id!==x)}
+ else{const js=JSON.stringify(r.data);if(SB.last.get(id)===js)return;SB.last.set(id,js);
+  if(r.kind==='meta'){D.stores=r.data.stores;D.settings=r.data.settings}
+  else{const arr={item:D.items,sale:D.sales,emp:D.employees}[r.kind];if(!arr)return;const ix=arr.findIndex(o=>o.id===r.data.id);if(ix>=0)arr[ix]=r.data;else if(r.kind==='sale')arr.unshift(r.data);else arr.push(r.data)}}
+ if(S.user){S.user=D.employees.find(e=>e.id===S.user.id&&e.active)||null}
+ localSave();refresh();
+}
+async function sbPush(){
+ if(!SB.on)return;if(SB.busy){SB.dirty=true;return}SB.busy=true;SB.dirty=false;dot();
+ try{const docs=docsOf(),ids=new Set(docs.map(d=>d[0]));const up=[];const now=new Date().toISOString();
+  docs.forEach(([id,kind,data])=>{const js=JSON.stringify(data);if(SB.last.get(id)!==js)up.push({id,kind,data,updated_at:now,_js:js})});
+  const del=[...SB.last.keys()].filter(id=>!ids.has(id));
+  for(let i=0;i<up.length;i+=200){const ch=up.slice(i,i+200);const {error}=await SB.c.from('docs').upsert(ch.map(({_js,...d})=>d));if(error)throw error;ch.forEach(d=>SB.last.set(d.id,d._js))}
+  for(let i=0;i<del.length;i+=200){const ch=del.slice(i,i+200);const {error}=await SB.c.from('docs').delete().in('id',ch);if(error)throw error;ch.forEach(id=>SB.last.delete(id))}
+  SB.err='';
+ }catch(e){SB.dirty=true;SB.err=e.message||String(e)}
+ finally{SB.busy=false;dot();if(SB.dirty&&!SB.err)setTimeout(sbPush,300)}
+}
+let rt;function refresh(){clearTimeout(rt);rt=setTimeout(()=>{dot();if(!S.user)return loginView();const a=document.activeElement;
+ if($('modal').classList.contains('open')){if($('mbox').dataset.item)itemView($('mbox').dataset.item);return}
+ if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.id!=='scan'){refresh();return}render()},400)}
+async function sbConnect(url,key,email,pass){
+ SB.cfg={url:url.trim().replace(/\/+$/,''),key:key.trim()};SB.c=null;
+ try{await sbClient();const {error}=await SB.c.auth.signInWithPassword({email:email.trim(),password:pass});if(error)throw error;
+  localStorage.setItem('joyeria.sb',JSON.stringify(SB.cfg));SB.err='';await sbStart();toast(SB.err?SB.err:'Conectado. Este dispositivo ya está sincronizado.')}
+ catch(e){SB.err=e.message||String(e);toast('No se pudo conectar: '+SB.err)}
+ settingsView();
+}
+async function sbDisconnect(){try{SB.c&&await SB.c.auth.signOut()}catch(e){}try{localStorage.removeItem('joyeria.sb')}catch(e){}SB.cfg=null;SB.c=null;SB.on=false;SB.ch=null;toast('Este dispositivo dejó de sincronizar');settingsView()}
+
+/* ============ Ajustes ============ */
+S.tab='gold';
+function settingsView(){
+ const T={gold:'Precio del oro',formula:'Fórmula',stores:'Tiendas e IVA',receipt:'Recibo y logo',labels:'Etiquetas',emps:'Empleados',lists:'Listas',data:'Excel y respaldo',sync:'Sincronización',device:'Este dispositivo'};
+ const st=D.settings;
+ let body='';
+ if(S.tab==='gold')body=`<p>Escribe el precio del <b>oro fino por gramo</b> de hoy. Todas las piezas con fórmula se recalculan solas. Última actualización: <b>${esc(st.goldDate)}</b>.</p>
+  <div class="grid">${['MXN'].map(c=>`<label>Oro fino por gramo<input data-fine="${c}|gold" type="number" inputmode="decimal" step="any" value="${st.fine[c].gold}"></label><label>Plata fina por gramo<input data-fine="${c}|silver" type="number" inputmode="decimal" step="any" value="${st.fine[c].silver}"></label>`).join('')}</div>
+  <button class="pri" id="gSave" style="margin-top:14px">Guardar precio de hoy</button>`;
+ if(S.tab==='formula')body=`<p class="card"><b>Precio</b> = [(oro fino × factor del kilataje) + línea] × (1 + % de ganancia) × peso en gramos<br><span class="mute">Si una pieza tiene extras fijos o valor de piedras, se suman al final. El % de ganancia de menudeo y mayoreo se pone en cada tienda (Ajustes → Tiendas) y se puede cambiar en cada pieza.</span></p>
+  <table><thead><tr><th>Kilataje</th><th>Factor</th><th>Línea por gramo</th></tr></thead><tbody>${Object.keys(st.factor).map(k=>`<tr><td>${k}</td><td><input data-fac="${k}" type="number" step="any" inputmode="decimal" value="${st.factor[k]}"></td><td><input data-lin="MXN|${k}" type="number" step="any" inputmode="decimal" value="${st.linea.MXN[k]??0}"></td></tr>`).join('')}</tbody></table>
+  <p class="mute">10k (0.45) y 14k (0.616) son tus factores. 18k, 22k y 24k son de ejemplo. La línea general se usa cuando la pieza no tiene su propia línea.</p>
+  <div class="grid"><label>Redondear pesos a<input id="s_roundMXN" type="number" value="${st.roundMXN}"></label></div><button class="pri" id="fSaveF" style="margin-top:14px">Guardar</button>`;
+ if(S.tab==='stores')body=D.stores.map(s=>`<div class="card" style="margin-bottom:12px"><div class="grid">
+  <label>Nombre<input data-s="${s.id}|name" value="${esc(s.name)}"></label><label>Nombre del negocio en el recibo<input data-s="${s.id}|business" value="${esc(s.business)}" placeholder="${esc(D.settings.business)}"></label><label>Ganancia menudeo %<input data-s="${s.id}|mkMen" type="number" value="${s.mkMen}"></label><label>Ganancia mayoreo %<input data-s="${s.id}|mkMay" type="number" value="${s.mkMay}"></label><label>Dirección<input data-s="${s.id}|address" value="${esc(s.address)}"></label><label>Teléfono<input data-s="${s.id}|phone" value="${esc(s.phone)}"></label>
+  <label>IVA %<input data-s="${s.id}|iva" type="number" step="any" value="${s.iva}"></label>
+  <label>Precios<select data-s="${s.id}|ivaIncluded">${opts([['true','Ya incluyen IVA'],['false','IVA se suma al cobrar']],String(s.ivaIncluded))}</select></label>
+  <label>Prefijo de recibo<input data-s="${s.id}|prefix" value="${esc(s.prefix)}"></label>
+  <label>Tipo<select data-s="${s.id}|isStore">${opts([['true','Tienda con mostrador'],['false','Solo inventario']],String(s.isStore))}</select></label></div></div>`).join('')+`<p class="mute">El IVA está en 0% hasta que lo confirmes con tu contador. Pon 16% cuando sepas, y el recibo lo desglosará.</p><button class="pri" id="stSave">Guardar tiendas</button>`;
+ if(S.tab==='receipt')body=`<div class="grid"><label>Nombre del negocio<input id="s_business" value="${esc(st.business)}"></label><label>Ancho del papel<select id="s_receiptWidth">${opts([['80','80 mm'],['58','58 mm']],String(st.receiptWidth))}</select></label><label>Logo<input type="file" id="logoF" accept="image/*"></label></div>
+  ${st.logo?`<p><img src="${st.logo}" style="max-height:80px"> <button id="logoDel" class="bad">Quitar logo</button></p>`:''}
+  <label style="margin-top:12px">Política de cambios y devoluciones<textarea id="s_returnPolicy">${esc(st.returnPolicy)}</textarea></label>
+  <label style="margin-top:12px">Mensaje de agradecimiento<input id="s_thanks" value="${esc(st.thanks)}"></label>
+  <div class="row" style="margin-top:14px"><button class="pri" id="sSave">Guardar</button><button id="rTest">Imprimir recibo de prueba</button></div>`;
+ if(S.tab==='labels')body=`<p class="mute">Etiqueta tipo pesa: un lado lleva el código de barras con un número abajo, el otro el kilataje y el peso. Ajusta las medidas cuando tengamos la impresora y las etiquetas.</p>
+  <div class="grid"><label>Ancho de cada lado mm<input id="l_side" type="number" step="any" value="${st.label.side}"></label><label>Largo de la colita mm<input id="l_gap" type="number" step="any" value="${st.label.gap}"></label><label>Alto mm<input id="l_h" type="number" step="any" value="${st.label.h}"></label>
+  <label>Número bajo el código<select id="l_under">${opts([['key','Clave de precio (91·precio·00)'],['code','Número de la pieza']],st.label.under)}</select></label>
+  <label>Clave: inicio<input id="l_keyPre" value="${esc(st.label.keyPre)}"></label><label>Clave: precio usado<select id="l_keySrc">${opts([['men','Menudeo'],['may','Mayoreo'],['cost','Costo']],st.label.keySrc)}</select></label><label>Clave: final<input id="l_keySuf" value="${esc(st.label.keySuf)}"></label>
+  ${[['showKarat','Kilataje'],['showWeight','Peso'],['showName','Nombre'],['showPrice','Precio visible']].map(([k,n])=>`<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="l_${k}" style="width:auto;min-height:0" ${st.label[k]?'checked':''}> ${n}</label>`).join('')}</div>
+  <p class="mute" style="margin-top:12px">Vista previa al doble de tamaño:</p><div style="background:#fff;color:#000;border:1px solid var(--line);width:max-content;max-width:100%;zoom:2">${D.items[0]?labelHTML(D.items[0]).replace('page-break-after:always;',''):''}</div>
+  <div class="row" style="margin-top:14px"><button class="pri" id="lSave">Guardar</button></div>`;
+ if(S.tab==='emps')body=`<table class="stack"><thead><tr><th>Nombre</th><th>Puesto</th><th>Permisos</th><th>Activo</th><th></th></tr></thead><tbody>${D.employees.map(e=>`<tr><td>${esc(e.name)}</td><td>${ROLES[e.role].n}</td><td class="mute">${e.role==='owner'?'Todo':e.perms.map(p=>PERMS[p]).join(', ')}</td><td>${e.active?'Sí':'No'}</td><td><button data-e="${e.id}">Editar</button></td></tr>`).join('')}</tbody></table><button class="pri" id="eAdd" style="margin-top:12px">+ Empleado</button>`;
+ if(S.tab==='lists')body=`<label>Categorías (separadas por coma)<textarea id="s_categories">${esc(st.categories)}</textarea></label><label style="margin-top:12px">Metales<textarea id="s_metals">${esc(st.metals)}</textarea></label><label style="margin-top:12px">Piedras<textarea id="s_stones">${esc(st.stones)}</textarea></label><button class="pri" id="sSave" style="margin-top:14px">Guardar</button>`;
+ if(S.tab==='data')body=`<div class="split"><div class="card"><h3>Importar inventario de Excel</h3><p class="mute">Usa la plantilla o tu propia hoja: reconozco columnas como Nombre, Categoría, Kilataje, Peso, Costo, Precio.</p><div class="row"><button id="tpl">Descargar plantilla</button><label class="mute" style="flex:1">Archivo .xlsx o .csv<input type="file" id="impF" accept=".xlsx,.xls,.csv"></label></div></div>
+  <div class="card"><h3>Exportar</h3><div class="row"><button id="exI">Inventario a Excel</button><button id="exS">Todas las ventas a Excel</button></div></div>
+  <div class="card"><h3>Respaldo completo</h3><p class="mute">Guarda o restaura todo (piezas, ventas, empleados, ajustes).</p><div class="row"><button id="bk">Descargar respaldo</button><label class="mute" style="flex:1">Restaurar<input type="file" id="rsF" accept=".json"></label></div></div>
+  <div class="card"><h3>Piezas de ejemplo</h3><p class="mute">${D.items.filter(i=>i.demo).length} piezas de ejemplo.</p><button class="bad" id="delDemo">Borrar piezas y ventas de ejemplo</button></div></div>
+  <h3 style="margin-top:16px">Actividad reciente</h3><table><tbody>${D.log.slice(0,40).map(l=>`<tr><td class="mute">${esc(new Date(l.t).toLocaleString('es-MX'))}</td><td>${esc(l.u)}</td><td>${esc(l.what)}</td></tr>`).join('')}</tbody></table>`;
+ if(S.tab==='sync')body=`<p>Con la sincronización, las 3 ubicaciones y todos los dispositivos comparten el mismo inventario al instante, y una pieza vendida no se puede vender dos veces.</p>
+  <div class="card"><p><b>Estado:</b> ${!SB.cfg?.url?'No conectado; los datos viven solo en este dispositivo.':SB.on&&!SB.err?'Conectado y en línea.':esc(SB.err||'Conectando…')}</p>
+  ${SB.cfg?.url?`<p class="mute">${esc(SB.cfg.url)}</p><button class="bad" id="sbOff">Desconectar este dispositivo</button>`:`<div class="grid"><label>URL del proyecto<input id="sb_url" value="${esc(SB_URL)}"></label><label>Clave pública (anon / publishable)<input id="sb_key" value="${esc(SB_KEY)}"></label><label>Correo de la cuenta de la tienda<input id="sb_mail" type="email" autocomplete="username"></label><label>Contraseña<input id="sb_pass" type="password" autocomplete="current-password"></label></div><button class="pri" id="sbOn" style="margin-top:12px">Conectar</button>
+  <p class="mute">El primer dispositivo que se conecte sube sus datos. Los demás descargan lo que ya está en línea.</p>`}</div>`;
+ if(S.tab==='device')body=`<div class="grid"><label>Este dispositivo está en<select id="devStore">${opts(D.stores.map(s=>[s.id,s.name]),S.store)}</select></label><label>Cerrar sesión tras (minutos sin uso, 0 = nunca)<input id="s_autolock" type="number" value="${st.autolock}"></label></div><button class="pri" id="sSave" style="margin-top:14px">Guardar</button>
+  <p class="mute" style="margin-top:16px">Para instalarla: en iPhone o iPad abre en Safari → Compartir → Agregar a inicio. En computadora, en Chrome o Edge usa el ícono Instalar de la barra de direcciones.</p>`;
+ $('view').innerHTML=`<h1>Ajustes</h1><div class="row scroll" style="flex-wrap:nowrap;margin-bottom:14px">${Object.entries(T).map(([k,n])=>`<button data-t="${k}" class="${S.tab===k?'pri':''}" style="flex:none">${n}</button>`).join('')}</div>${body}`;
+ $('view').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;settingsView()});
+ const done=m=>{save();toast(m||'Guardado');render()};
+ $('sSave')&&($('sSave').onclick=()=>{$('view').querySelectorAll('[id^=s_]').forEach(el=>{const k=el.id.slice(2);st[k]=el.type==='number'?+el.value:el.value});if($('devStore')){S.store=$('devStore').value;try{localStorage.setItem('joyeria.device.store',S.store)}catch(e){}}done()});
+ if(S.tab==='gold')$('gSave').onclick=()=>{$('view').querySelectorAll('[data-fine]').forEach(el=>{const [c,k]=el.dataset.fine.split('|');st.fine[c][k]=+el.value});st.goldDate=today();logAct('Actualizó precio del oro fino');done('Precio del oro actualizado')};
+ if(S.tab==='formula')$('fSaveF').onclick=()=>{$('view').querySelectorAll('[data-fac]').forEach(el=>st.factor[el.dataset.fac]=+el.value);$('view').querySelectorAll('[data-lin]').forEach(el=>{const [c,k]=el.dataset.lin.split('|');st.linea[c][k]=+el.value});st.roundMXN=+$('s_roundMXN').value;logAct('Cambió la fórmula');done()};
+ if(S.tab==='stores')$('stSave').onclick=()=>{$('view').querySelectorAll('[data-s]').forEach(el=>{const [id,k]=el.dataset.s.split('|');const s=storeOf(id);s[k]=['iva','mkMen','mkMay'].includes(k)?+el.value:(k==='ivaIncluded'||k==='isStore')?el.value==='true':el.value});done()};
+ if(S.tab==='receipt'){$('logoF').onchange=async e=>{if(e.target.files[0]){st.logo=await shrink(e.target.files[0],400);done('Logo guardado')}};$('logoDel')&&($('logoDel').onclick=()=>{st.logo='';done()});
+  $('rTest').onclick=()=>printReceipt({number:storeOf(S.store).prefix+'-PRUEBA',storeId:S.store,date:new Date().toISOString(),employee:S.user.name,priceType:S.pt,lines:[{name:'Pieza de prueba',code:'10000001',karat:'14k',weight:3.2,qty:1,price:4990}],subtotal:4990,ivaRate:storeOf(S.store).iva,ivaIncluded:true,iva:storeOf(S.store).iva?4990-4990/(1+storeOf(S.store).iva/100):0,total:4990,payment:'cash',cashGiven:5000})}
+ if(S.tab==='labels')$('lSave').onclick=()=>{st.label={side:+$('l_side').value,gap:+$('l_gap').value,h:+$('l_h').value,under:$('l_under').value,keyPre:$('l_keyPre').value,keySrc:$('l_keySrc').value,keySuf:$('l_keySuf').value,showKarat:$('l_showKarat').checked,showWeight:$('l_showWeight').checked,showName:$('l_showName').checked,showPrice:$('l_showPrice').checked};done()};
+ if(S.tab==='sync'){$('sbOn')&&($('sbOn').onclick=()=>sbConnect($('sb_url').value,$('sb_key').value,$('sb_mail').value,$('sb_pass').value));$('sbOff')&&($('sbOff').onclick=()=>confirmModal('¿Desconectar este dispositivo? Los datos en línea no se borran.',sbDisconnect))}
+ if(S.tab==='emps'){$('eAdd').onclick=()=>empForm();$('view').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>empForm(D.employees.find(e=>e.id===b.dataset.e)))}
+ if(S.tab==='data'){$('tpl').onclick=()=>template().catch(e=>toast(e.message));$('impF').onchange=e=>e.target.files[0]&&importFile(e.target.files[0]);
+  $('exI').onclick=()=>exportItems(D.items);$('exS').onclick=()=>exportSales(D.sales);
+  $('bk').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='respaldo-joyeria-'+today()+'.json';a.click()};
+  $('rsF').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const n=JSON.parse(await f.text());if(!n.ver||!n.items)throw 0;confirmModal('¿Reemplazar todos los datos de este dispositivo con el respaldo?',()=>{D=n;save();logout()})}catch(x){toast('Ese archivo no es un respaldo válido')}};
+  $('delDemo').onclick=()=>confirmModal('¿Borrar todas las piezas de ejemplo?',()=>{const ids=new Set(D.items.filter(i=>i.demo).map(i=>i.id));D.items=D.items.filter(i=>!i.demo);D.sales=D.sales.filter(s=>!s.lines.some(l=>ids.has(l.itemId)));if(!D.items.length){D.seq={t1:0,t2:0,us:0}}done('Ejemplos borrados')})}
+}
+function empForm(e){
+ const isNew=!e;e=e?{...e,perms:e.perms.slice()}:{id:uid(),name:'',pin:'',role:'seller',perms:ROLES.seller.p.slice(),active:true};
+ const draw=()=>{modal(`<h2>${isNew?'Nuevo empleado':'Editar '+esc(e.name)}</h2><div class="grid"><label>Nombre<input id="e_name" value="${esc(e.name)}" autofocus></label><label>PIN de 4 dígitos<input id="e_pin" inputmode="numeric" maxlength="4" value="${esc(e.pin)}"></label>
+  <label>Puesto<select id="e_role">${opts(Object.entries(ROLES).map(([k,v])=>[k,v.n]),e.role)}</select></label><label>Activo<select id="e_active">${opts([['true','Sí'],['false','No, sin acceso']],String(e.active))}</select></label></div>
+  <h3 style="margin-top:14px">Permisos</h3><div class="grid">${Object.entries(PERMS).map(([k,n])=>`<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-p="${k}" style="width:auto;min-height:0" ${e.role==='owner'||e.perms.includes(k)?'checked':''} ${e.role==='owner'?'disabled':''}> ${n}</label>`).join('')}</div>
+  <div class="row" style="margin-top:14px"><button class="pri" id="eS">Guardar</button><button id="eC">Cancelar</button></div>`);
+  $('e_role').onchange=()=>{e.name=$('e_name').value;e.pin=$('e_pin').value;e.role=$('e_role').value;e.perms=ROLES[e.role].p.slice();draw()};
+  $('eC').onclick=closeModal;
+  $('eS').onclick=()=>{e.name=$('e_name').value.trim();e.pin=$('e_pin').value.trim();e.role=$('e_role').value;e.active=$('e_active').value==='true';e.perms=e.role==='owner'?ROLES.owner.p.slice():[...$('mbox').querySelectorAll('[data-p]:checked')].map(x=>x.dataset.p);
+   if(!e.name)return toast('Escribe el nombre');if(!/^\d{4}$/.test(e.pin))return toast('El PIN debe tener 4 dígitos');
+   if(D.employees.some(x=>x.id!==e.id&&x.pin===e.pin))return toast('Ese PIN ya lo usa otra persona');
+   if(!isNew){const o=D.employees.find(x=>x.id===e.id);if(o.role==='owner'&&(e.role!=='owner'||!e.active)&&D.employees.filter(x=>x.role==='owner'&&x.active).length<2)return toast('Debe quedar al menos una dueña activa');Object.assign(o,e)}else D.employees.push(e);
+   if(S.user.id===e.id)S.user=D.employees.find(x=>x.id===e.id);
+   logAct((isNew?'Agregó':'Editó')+' empleado '+e.name);save();closeModal();settingsView()}};
+ draw();
+}
+
+/* ============ Inicio ============ */
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+render();sbStart();
+}
+</script>
+</body>
+</html>
