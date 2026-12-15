@@ -120,7 +120,7 @@ const PURITY={'10k':10/24,'14k':14/24,'18k':18/24,'22k':22/24,'24k':1};
 
 const PRICE_DEFAULTS=()=>({fine:{MXN:{gold:2700,silver:25},USD:{gold:135,silver:1.2}},factor:{'10k':0.45,'14k':0.616,'18k':0.75,'22k':0.916,'24k':1,'.925':0.925},linea:{MXN:{'10k':0,'14k':0,'18k':0,'22k':0,'24k':0,'.925':0},USD:{'10k':0,'14k':0,'18k':0,'22k':0,'24k':0,'.925':0}}});
 const SHEET_DEFAULT=()=>({name:'Avery Presta 94749 (45 por hoja)',cols:3,rows:15,w:2.5,h:0.5,head:0.92,left:0.26,top:0.67,hp:2.735,vp:0.65,dx:0,dy:0});
-const LABEL_DEFAULT=()=>({mode:'sheet',sheet:SHEET_DEFAULT(),autoQueue:true,side:22,gap:12,h:13,under:'key',keyPre:'91',keySuf:'00',keySrc:'men',showKarat:true,showWeight:true,showName:false,showPrice:false});
+const LABEL_DEFAULT=()=>({mode:'sheet',sheet:SHEET_DEFAULT(),autoQueue:true,side:19,gap:18,h:10,rdx:0,rdy:0,under:'key',keyPre:'91',keySuf:'00',keySrc:'men',showKarat:true,showWeight:true,showName:false,showPrice:false});
 function migrate(D){
  if((D.ver||1)<2&&!D.settings.fine){const s=D.settings;Object.assign(s,PRICE_DEFAULTS());
   D.stores.forEach(st=>{st.mkMen=st.id==='us'?60:+s.markupMen||40;st.mkMay=st.id==='us'?60:+s.markupMay||20;if(st.business==null)st.business=st.id==='us'?'Nombre pendiente (EE. UU.)':'';if(st.iva===16)st.iva=0});
@@ -136,7 +136,7 @@ function migrate(D){
 function ensureSettings(D){const s=D.settings||(D.settings={});const P=PRICE_DEFAULTS();
  ['fine','factor','linea'].forEach(k=>{if(!s[k])s[k]=P[k]});['MXN'].forEach(c=>{s.fine[c]=s.fine[c]||P.fine[c];s.linea[c]=s.linea[c]||P.linea[c]});
  const L0=LABEL_DEFAULT();s.label=Object.assign({},L0,s.label||{});s.label.sheet=Object.assign(SHEET_DEFAULT(),s.label.sheet||{});
- if(s.label.side==null)s.label.side=L0.side;
+ if(s.label.side==null||(s.label.side==22&&s.label.gap==12&&s.label.h==13)){s.label.side=19;s.label.gap=18;s.label.h=10}if(s.label.rdx==null){s.label.rdx=0;s.label.rdy=0}
  D.stores.forEach(st=>{if(st.mkMen==null)st.mkMen=40;if(st.mkMay==null)st.mkMay=20;if(st.business==null)st.business=''});
  if(!D.ver||D.ver<4)D.ver=4;
 }
@@ -245,7 +245,12 @@ function barbell(it,W,H,head,u){
   <div style="width:${head}${u};height:100%;padding:3% 4% 2%;display:flex;flex-direction:column;box-sizing:border-box"><div style="flex:1;min-height:0;width:100%">${barcodeSVG(it.code,40,false).replace('<svg','<svg style="width:'+(head*0.9).toFixed(3)+u+';height:100%;display:block;margin:0 auto"')}</div><div style="text-align:center;font:6pt monospace">${esc(under)}</div></div>
   <div style="width:${head}${u};height:100%;padding:2% 3%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;box-sizing:border-box">${bits.join('')}</div></div>`;
 }
-function labelHTML(it){const L=D.settings.label;if(L.mode==='sheet'){const s=L.sheet;return barbell(it,s.w,s.h,s.head,'in')}return barbell(it,2*L.side+ +L.gap,L.h,L.side,'mm')}
+function devMode(){try{return localStorage.getItem('joyeria.label.mode')||D.settings.label.mode}catch(e){return D.settings.label.mode}}
+function setDevMode(m){try{localStorage.setItem('joyeria.label.mode',m)}catch(e){}}
+function labelHTML(it,mode=devMode()){const L=D.settings.label;if(mode==='sheet'){const s=L.sheet;return barbell(it,s.w,s.h,s.head,'in')}return barbell(it,2*L.side+ +L.gap,L.h,L.side,'mm')}
+function rollPages(list){const L=D.settings.label;return list.map(it=>`<div style="position:relative;width:${2*L.side+ +L.gap}mm;height:${L.h}mm;overflow:hidden;page-break-after:always"><div style="position:absolute;left:${+L.rdx||0}mm;top:${+L.rdy||0}mm">${it.test?`<div style="width:${2*L.side+ +L.gap}mm;height:${L.h}mm;display:flex;justify-content:space-between;font:6pt Arial;box-sizing:border-box"><div style="width:${L.side}mm;border:0.4pt solid #000;display:flex;align-items:center;justify-content:center">IZQ</div><div style="width:${L.side}mm;border:0.4pt solid #000;display:flex;align-items:center;justify-content:center">DER</div></div>`:labelHTML(it,'roll')}</div></div>`).join('')}
+const rollPage=()=>{const L=D.settings.label;return`size:${2*L.side+ +L.gap}mm ${L.h}mm`};
+function printTestRoll(){printHTML(rollPages([{test:1}]),rollPage())}
 function sheetPages(slots){
  const s=D.settings.label.sheet,per=s.cols*s.rows,pages=[];
  for(let p=0;p<slots.length;p+=per){const chunk=slots.slice(p,p+per);
@@ -256,29 +261,29 @@ function sheetPages(slots){
 }
 function nextPos(){try{return +localStorage.getItem('joyeria.label.next')||1}catch(e){return 1}}
 function setNextPos(n){try{localStorage.setItem('joyeria.label.next',String(n))}catch(e){}}
-function printLabels(items,done){
- if(!items.length)return toast('No hay piezas para imprimir');
- const L=D.settings.label;
- if(L.mode!=='sheet'){printHTML(items.map(it=>`<div style="page-break-after:always">${labelHTML(it)}</div>`).join(''),`size:${2*L.side+ +L.gap}mm ${L.h}mm`,done);return}
- labelDialog(items,done);
-}
+function printLabels(items,done){if(!items.length)return toast('No hay piezas para imprimir');labelDialog(items,done)}
 function labelDialog(items,done){
- const s=D.settings.label.sheet,per=s.cols*s.rows;let start=Math.min(nextPos(),per),copies=1;
+ const s=D.settings.label.sheet,per=s.cols*s.rows;let start=Math.min(nextPos(),per),copies=1,mode=devMode();
  const draw=()=>{const total=items.length*copies;const used=new Set();for(let k=0;k<Math.min(total,per-start+1);k++)used.add(start+k);
-  const pages=Math.ceil((start-1+total)/per);
-  modal(`<h2>Imprimir ${total} etiqueta${total>1?'s':''}</h2><p class="mute">${esc(s.name)}. Toca la posición de la primera etiqueta libre en tu hoja. Las grises ya se usaron.</p>
+  const pages=Math.ceil((start-1+total)/per);const L=D.settings.label;
+  modal(`<h2>Imprimir ${total} etiqueta${total>1?'s':''}</h2>
+  <div class="row" style="margin-bottom:10px" role="group" aria-label="Tipo de etiqueta"><button id="mSheet" class="${mode==='sheet'?'pri':''}">Hoja Carta (Avery)</button><button id="mRoll" class="${mode==='roll'?'pri':''}">Rollo (impresora de etiquetas)</button></div>
   ${items.length===1?`<label style="max-width:200px">Copias<input id="lcp" type="number" min="1" inputmode="numeric" value="${copies}"></label>`:''}
+  ${mode==='sheet'?`<p class="mute">${esc(s.name)}. Toca la posición de la primera etiqueta libre en tu hoja. Las grises ya se usaron.</p>
   <div style="display:grid;grid-template-columns:repeat(${s.cols},minmax(0,1fr));gap:3px;max-width:330px;margin:12px 0">${Array.from({length:per},(_,i)=>i+1).map(n=>`<button data-pos="${n}" style="min-height:26px;padding:0;font-size:12px;border-radius:13px;${n<start?'opacity:.3;':''}${used.has(n)?'background:var(--acc);color:#14110f;border-color:var(--acc)':''}" aria-label="Posición ${n}">${n}</button>`).join('')}</div>
-  <p class="mute">Empieza en la posición ${start} y usa ${pages} hoja${pages>1?'s':''}. En la ventana de impresión elige papel Carta, escala 100% (tamaño real) y márgenes Ninguno.</p>
-  <div class="row"><button class="pri" id="lgo">Imprimir</button><button id="lx">Cancelar</button></div>`);
+  <p class="mute">Empieza en la posición ${start} y usa ${pages} hoja${pages>1?'s':''}. En la ventana de impresión elige papel Carta, escala 100% (tamaño real) y márgenes Ninguno.</p>`
+  :`<p class="mute">Rollo de ${L.side}×${L.h} mm por cabeza (${(2*L.side+ +L.gap)} mm en total). En la ventana de impresión elige tu impresora de etiquetas y el tamaño de etiqueta de joyería (en DYMO: 30299), escala 100% y márgenes Ninguno.</p>`}
+  <div class="row" style="margin-top:12px"><button class="pri" id="lgo">Imprimir</button><button id="lx">Cancelar</button></div>`);
+  $('mSheet').onclick=()=>{mode='sheet';setDevMode(mode);draw()};$('mRoll').onclick=()=>{mode='roll';setDevMode(mode);draw()};
   $('mbox').querySelectorAll('[data-pos]').forEach(b=>b.onclick=()=>{start=+b.dataset.pos;draw()});
   $('lcp')&&($('lcp').onchange=e=>{copies=Math.max(1,Math.min(200,+e.target.value||1));draw()});
   $('lx').onclick=closeModal;
-  $('lgo').onclick=()=>{const list=[];items.forEach(it=>{for(let c=0;c<copies;c++)list.push(it)});const slots=Array(start-1).fill(null).concat(list);
-   closeModal();printHTML(sheetPages(slots),'size:letter',()=>{
-    modal(`<h2>¿Salieron bien las etiquetas?</h2><div class="row"><button class="pri" id="lok">Sí, salieron bien</button><button id="lre">No, imprimir otra vez</button></div><p class="mute">Si salen movidas, ajústalas en Ajustes → Etiquetas.</p>`);
-    $('lok').onclick=()=>{const end=(start-1+list.length)%per+1;setNextPos(end);let ch=false;items.forEach(it=>{if(it.lblPending){it.lblPending=false;ch=true}});if(ch)save();closeModal();toast('Listo. La próxima etiqueta empieza en la posición '+end);done&&done()};
-    $('lre').onclick=()=>labelDialog(items,done)})}};
+  $('lgo').onclick=()=>{const list=[];items.forEach(it=>{for(let c=0;c<copies;c++)list.push(it)});
+   const after=()=>{modal(`<h2>¿Salieron bien las etiquetas?</h2><div class="row"><button class="pri" id="lok">Sí, salieron bien</button><button id="lre">No, imprimir otra vez</button></div><p class="mute">Si salen movidas, ajústalas en Ajustes → Etiquetas.</p>`);
+    $('lok').onclick=()=>{let msg='Listo';if(mode==='sheet'){const end=(start-1+list.length)%per+1;setNextPos(end);msg='Listo. La próxima etiqueta empieza en la posición '+end}let ch=false;items.forEach(it=>{if(it.lblPending){it.lblPending=false;ch=true}});if(ch)save();closeModal();toast(msg);done&&done()};
+    $('lre').onclick=()=>labelDialog(items,done)};
+   closeModal();
+   if(mode==='sheet')printHTML(sheetPages(Array(start-1).fill(null).concat(list)),'size:letter',after);else printHTML(rollPages(list),rollPage(),after)}};
  draw();
 }
 function printTestSheet(){const s=D.settings.label.sheet;printHTML(sheetPages(Array.from({length:s.cols*s.rows},(_,i)=>({test:i+1}))),'size:letter')}
@@ -330,15 +335,28 @@ function askPinFor(perm,title,ok){
 }
 
 /* ============ Sesión ============ */
+function setupView(){
+ $('view').innerHTML=`<div style="max-width:520px;margin:6vh auto"><h1 style="text-align:center">${esc(D.settings.business)}</h1>
+ <div class="card"><h2>Conectar este dispositivo</h2><p class="mute">Solo se hace una vez por dispositivo. Después aparecen todos los empleados con sus mismos PIN.</p>
+ <label>¿En qué tienda está?<select id="su_store">${opts(D.stores.map(s=>[s.id,s.name]),S.store)}</select></label>
+ <label style="margin-top:10px">Correo de la cuenta de la tienda<input id="su_mail" type="email" autocomplete="username"></label>
+ <label style="margin-top:10px">Contraseña<input id="su_pass" type="password" autocomplete="current-password"></label>
+ <button class="pri" id="su_go" style="margin-top:14px;width:100%">Conectar</button></div>
+ <p style="text-align:center"><button id="su_off" style="background:none;border:0;text-decoration:underline;color:var(--mute)">Usar sin conectar (solo para pruebas en este dispositivo)</button></p></div>`;
+ $('su_go').onclick=async()=>{$('su_go').disabled=true;S.store=$('su_store').value;S.f.store=S.store;try{localStorage.setItem('joyeria.device.store',S.store)}catch(e){}await sbConnect(SB_URL,SB_KEY,$('su_mail').value,$('su_pass').value)};
+ $('su_off').onclick=()=>{try{localStorage.setItem('joyeria.offline','1')}catch(e){}loginView()};
+}
 function loginView(){
  $('top').classList.add('hidden');$('nav').classList.add('hidden');
+ let off=false;try{off=!!localStorage.getItem('joyeria.offline')}catch(e){}
+ if(!SB.cfg?.url&&!off)return setupView();
  const emps=D.employees.filter(e=>e.active);
  $('view').innerHTML=`<div style="max-width:640px;margin:6vh auto;text-align:center">${D.settings.logo?`<img src="${D.settings.logo}" style="max-height:90px">`:''}
  <h1>${esc(bizOf(S.store))}</h1><p class="mute">${esc(storeOf(S.store).name)} · Toca tu nombre y escribe tu PIN</p>
  <div class="who">${emps.map(e=>`<button data-e="${e.id}">${esc(e.name)}</button>`).join('')}</div>
  <p style="margin-top:20px"><button id="forgot" style="background:none;border:0;text-decoration:underline;color:var(--mute)">¿Olvidaste el PIN de dueña?</button></p>
- ${D.employees.length===1&&D.employees[0].pin==='1234'?'<p class="mute" style="margin-top:20px">Primera vez: el PIN de la dueña es 1234. Cámbialo en Ajustes → Empleados.</p>':''}</div>`;
- $('forgot').onclick=forgotPin;
+ ${!SB.cfg?.url?'<p class="mute" style="margin-top:20px">Este dispositivo no está conectado: aquí solo hay datos de prueba. <button id="goSetup" style="background:none;border:0;text-decoration:underline;color:inherit;min-height:0;padding:0">Conectarlo</button></p>':''}</div>`;
+ $('forgot').onclick=forgotPin;$('goSetup')&&($('goSetup').onclick=()=>{try{localStorage.removeItem('joyeria.offline')}catch(e){}setupView()});
  $('view').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const e=D.employees.find(x=>x.id===b.dataset.e);
   pinPad('Hola, '+e.name,p=>{if(p===e.pin){S.user=e;S.lastAct=Date.now();S.costUntil=0;logAct('Inicio de sesión');save();go(e.perms.includes('sell')&&e.role!=='owner'?'sell':'inv')}else toast('PIN incorrecto')})});
 }
@@ -351,7 +369,7 @@ function forgotPin(){
  $('fp_ok').onclick=async()=>{const pin=$('fp_pin').value.trim();if(!/^\d{4}$/.test(pin))return toast('El PIN debe tener 4 dígitos');
   if(D.employees.some(x=>x.id!==$('fp_who').value&&x.pin===pin))return toast('Ese PIN ya lo usa otra persona');
   if(SB.cfg?.url){try{await sbClient();const {error}=await SB.c.auth.signInWithPassword({email:$('fp_mail').value.trim(),password:$('fp_pass').value});if(error)throw error}catch(x){return toast('Correo o contraseña incorrectos')}}
-  const o=D.employees.find(x=>x.id===$('fp_who').value);o.pin=pin;o.active=true;D.log.unshift({t:new Date().toISOString(),u:'(recuperación)',what:'PIN restablecido para '+o.name});save();closeModal();toast('PIN cambiado. Ya puedes entrar.');loginView()};
+  const o=D.employees.find(x=>x.id===$('fp_who').value);o.pin=pin;o.active=true;o.updatedAt=Date.now();D.log.unshift({t:new Date().toISOString(),u:'(recuperación)',what:'PIN restablecido para '+o.name});save();closeModal();toast('PIN cambiado. Ya puedes entrar.');loginView()};
 }
 function logout(){if(S.user){logAct('Cierre de sesión');save()}S.user=null;S.cart=[];closeModal();loginView()}
 ['click','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>S.lastAct=Date.now(),{passive:true}));
@@ -522,7 +540,7 @@ function itemForm(it){
  $('mbox').querySelectorAll('input,select').forEach(e=>e.addEventListener('input',upd));upd();
  $('f_photo').onchange=async e=>{const f=e.target.files[0];if(!f)return;it.photo=await uploadPhoto(await shrink(f,600));$('phPrev').src=it.photo;$('phPrev').classList.remove('hidden')};
  $('phDel')&&($('phDel').onclick=()=>{it.photo='';$('phPrev').classList.add('hidden')});
- const doSave=async(print)=>{const o=read();o.photo=it.photo;if(!o.name){toast('Escribe un nombre');return}if(!o.category){toast('Elige una categoría');return}
+ const doSave=async(print)=>{const o=read();o.updatedAt=Date.now();o.photo=it.photo;if(!o.name){toast('Escribe un nombre');return}if(!o.category){toast('Elige una categoría');return}
   if(isNew){$('fSave').disabled=true;o.id=uid();o.code=await newCode(o.storeId);o.lblPending=!!D.settings.label.autoQueue&&!print;o.created=new Date().toISOString();o.history=[{t:o.created,u:S.user.name,what:'Creada'}];if(!showCost){o.cost='';o.supplier='';}D.items.push(o);logAct('Creó '+o.code)}
   else{const old=D.items.find(i=>i.id===o.id);const ch=Object.keys(FIELDS).filter(k=>String(old[k]??'')!==String(o[k]??'')).map(k=>k==='cost'?'Costo cambiado':`${FIELDS[k]}: ${old[k]??''} → ${o[k]??''}`);
    if(old.photo!==o.photo)ch.push('Foto cambiada');o.history=[...(ch.length?[{t:new Date().toISOString(),u:S.user.name,what:ch.join('; ')}]:[]),...(old.history||[])];Object.assign(old,o);logAct('Editó '+o.code)}
@@ -592,7 +610,7 @@ async function finish(payment,extra,print){
  const sale={id:uid(),number:c.st.prefix+'-'+String(n).padStart(6,'0'),storeId:S.store,date:new Date().toISOString(),employeeId:S.user.id,employee:S.user.name,customer:S.cust||'',priceType:S.pt,
   lines:c.lines.map(l=>({itemId:l.it.id,code:l.it.code,name:l.it.name,category:l.it.category,karat:l.it.karat,metal:l.it.metal,weight:l.it.weight,qty:l.qty,price:l.unit,list:priceOf(l.it),cost:+l.it.cost||0,fromStore:l.it.storeId})),
   discount:c.disc,subtotal:Math.round(c.net*100)/100,ivaRate:+c.st.iva||0,ivaIncluded:c.st.ivaIncluded,iva:c.iva,total:c.total,payment,...extra,currency:c.cur,void:false};
- const upd=c.lines.map(l=>{const it={...l.it};const q=(+it.qty||1)-l.qty;if(q<=0){it.status='sold';it.qty=1}else it.qty=q;it.history=[{t:sale.date,u:S.user.name,what:`Vendida en ${sale.number} por ${money(l.unit,c.cur)}`},...(it.history||[])];return{l,it}});
+ const upd=c.lines.map(l=>{const it={...l.it,updatedAt:Date.now()};const q=(+it.qty||1)-l.qty;if(q<=0){it.status='sold';it.qty=1}else it.qty=q;it.history=[{t:sale.date,u:S.user.name,what:`Vendida en ${sale.number} por ${money(l.unit,c.cur)}`},...(it.history||[])];return{l,it}});
  if(SB.on){
   const {error}=await SB.c.rpc('commit_sale',{sale,items:upd.map(({l,it})=>({id:it.id,code:it.code,take:l.qty,data:it}))});
   if(error&&/NO_DISPONIBLE/.test(error.message)){toast('Otra persona ya vendió '+error.message.replace(/.*NO_DISPONIBLE\s*/,'')+'. Revisa la venta.');closeModal();await sbPull();sellView();return}
@@ -716,12 +734,18 @@ async function sbStart(){
 async function sbPull(initial){
  let rows=[];for(let from=0;;from+=1000){const {data,error}=await SB.c.from('docs').select('id,kind,data').order('id').range(from,from+999);if(error)throw error;rows=rows.concat(data);if(data.length<1000)break}
  SB.on=true;
- if(!rows.length&&initial){SB.last=new Map();await sbPush();return}
+ if(!rows.length&&initial){SB.last=new Map();await sbPush();try{localStorage.setItem('joyeria.sb.synced','1')}catch(e){}return}
+ const remoteLast=new Map(rows.map(r=>[r.id,JSON.stringify(r.data)]));let first=false;try{first=!localStorage.getItem('joyeria.sb.synced')}catch(e){}
+ if(initial){const t=d=>+(d&&(d.updatedAt||d.settings?._t))||0;const byId=new Map(rows.map(r=>[r.id,r]));
+  for(const [id,kind,data] of docsOf()){if(kind==='item'&&data.demo)continue;const r=byId.get(id);
+   if(r?t(data)>t(r.data):first){byId.set(id,{id,kind,data})}}
+  rows=[...byId.values()];}
  const n={ver:D.ver,stores:D.stores,settings:D.settings,employees:[],items:[],sales:[],seq:D.seq,rseq:D.rseq,log:D.log};
  rows.forEach(r=>{if(r.kind==='meta'){n.stores=r.data.stores;n.settings=r.data.settings}else if(r.kind==='item')n.items.push(r.data);else if(r.kind==='sale')n.sales.push(r.data);else if(r.kind==='emp')n.employees.push(r.data)});
  ensureSettings(n);n.sales.sort((a,b)=>a.date<b.date?1:-1);n.items.sort((a,b)=>a.created<b.created?-1:1);
  if(!n.employees.length)n.employees=D.employees;
- D=n;SB.last=new Map(rows.map(r=>[r.id,JSON.stringify(r.data)]));SB.err='';
+ D=n;SB.last=initial?remoteLast:new Map(rows.map(r=>[r.id,JSON.stringify(r.data)]));SB.err='';
+ if(initial){try{localStorage.setItem('joyeria.sb.synced','1')}catch(e){}setTimeout(sbPush,50)}
  if(S.user)S.user=D.employees.find(e=>e.id===S.user.id&&e.active)||null;
  localSave();refresh();
 }
@@ -753,7 +777,7 @@ async function sbConnect(url,key,email,pass){
  try{await sbClient();const {error}=await SB.c.auth.signInWithPassword({email:email.trim(),password:pass});if(error)throw error;
   localStorage.setItem('joyeria.sb',JSON.stringify(SB.cfg));SB.err='';await sbStart();toast(SB.err?SB.err:'Conectado. Este dispositivo ya está sincronizado.')}
  catch(e){SB.err=e.message||String(e);toast('No se pudo conectar: '+SB.err)}
- settingsView();
+ S.user?settingsView():render();
 }
 async function sbDisconnect(){try{SB.c&&await SB.c.auth.signOut()}catch(e){}try{localStorage.removeItem('joyeria.sb')}catch(e){}SB.cfg=null;SB.c=null;SB.on=false;SB.ch=null;toast('Este dispositivo dejó de sincronizar');settingsView()}
 
@@ -782,16 +806,16 @@ function settingsView(){
   <label style="margin-top:12px">Mensaje de agradecimiento<input id="s_thanks" value="${esc(st.thanks)}"></label>
   <div class="row" style="margin-top:14px"><button class="pri" id="sSave">Guardar</button><button id="rTest">Imprimir recibo de prueba</button></div>`;
  if(S.tab==='labels'){const L=st.label,sh=L.sheet;const n=(id,lab,v)=>`<label>${lab}<input id="${id}" type="number" step="any" inputmode="decimal" value="${v}"></label>`;
-  body=`<label style="max-width:420px">Tipo de etiqueta<select id="l_mode">${opts([['sheet','Hojas Carta (Avery 94749, 45 por hoja)'],['roll','Impresora de etiquetas (rollo)']],L.mode)}</select></label>
+  body=`<label style="max-width:420px">Tipo que usa este dispositivo al imprimir<select id="l_mode">${opts([['sheet','Hojas Carta (Avery 94749, 45 por hoja)'],['roll','Impresora de etiquetas (rollo)']],devMode())}</select></label><p class="mute">Cada vez que imprimas también puedes cambiar entre hoja y rollo.</p>
   <h3 style="margin-top:16px">Qué lleva la etiqueta</h3><div class="grid">
   <label>Número bajo el código<select id="l_under">${opts([['key','Clave de precio (91·precio·00)'],['code','Número de la pieza']],L.under)}</select></label>
   <label>Clave: inicio<input id="l_keyPre" value="${esc(L.keyPre)}"></label><label>Clave: precio usado<select id="l_keySrc">${opts([['men','Menudeo'],['may','Mayoreo'],['cost','Costo']],L.keySrc)}</select></label><label>Clave: final<input id="l_keySuf" value="${esc(L.keySuf)}"></label>
   ${[['showKarat','Kilataje'],['showWeight','Peso'],['showName','Nombre'],['showPrice','Precio visible'],['autoQueue','Piezas nuevas quedan pendientes de etiqueta']].map(([k,t])=>`<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="l_${k}" style="width:auto;min-height:0" ${L[k]?'checked':''}> ${t}</label>`).join('')}</div>
-  <div id="l_sheetBox" class="${L.mode==='sheet'?'':'hidden'}"><h3 style="margin-top:16px">Medidas de la hoja (pulgadas)</h3>
+  <div id="l_sheetBox"><h3 style="margin-top:16px">Medidas de la hoja (pulgadas)</h3>
   <p class="mute">Las medidas de inicio son aproximadas. Imprime la hoja de prueba en papel normal, ponla encima de una hoja de etiquetas a contraluz y mueve con "Mover a la derecha / abajo" hasta que coincidan.</p>
   <div class="grid">${n('ls_left','Margen izquierdo',sh.left)}${n('ls_top','Margen de arriba',sh.top)}${n('ls_hp','Distancia entre columnas',sh.hp)}${n('ls_vp','Distancia entre filas',sh.vp)}${n('ls_w','Largo de la etiqueta',sh.w)}${n('ls_h','Alto de la etiqueta',sh.h)}${n('ls_head','Ancho de cada cabeza',sh.head)}${n('ls_dx','Mover a la derecha (+) / izquierda (−)',sh.dx)}${n('ls_dy','Mover abajo (+) / arriba (−)',sh.dy)}${n('ls_cols','Columnas',sh.cols)}${n('ls_rows','Filas',sh.rows)}</div>
   <div class="row" style="margin-top:12px"><button id="lTest">Imprimir hoja de prueba</button><button id="lReset">Volver a medidas de inicio</button><span class="mute">Próxima posición en este dispositivo: ${nextPos()}</span></div></div>
-  <div id="l_rollBox" class="${L.mode==='roll'?'':'hidden'}"><h3 style="margin-top:16px">Medidas del rollo (mm)</h3><div class="grid">${n('l_side','Ancho de cada cabeza',L.side)}${n('l_gap','Largo de la colita',L.gap)}${n('l_h','Alto',L.h)}</div></div>
+  <div id="l_rollBox"><h3 style="margin-top:16px">Rollo (milímetros)</h3><p class="mute">Empieza con etiquetas de joyería de 3/4" × 3/8" (19 × 10 mm por cabeza, tipo DYMO 30299). Si tu rollo es diferente, cambia las medidas.</p><div class="grid">${n('l_side','Ancho de cada cabeza',L.side)}${n('l_gap','Largo de la colita',L.gap)}${n('l_h','Alto',L.h)}${n('l_rdx','Mover a la derecha (+) / izquierda (−)',L.rdx)}${n('l_rdy','Mover abajo (+) / arriba (−)',L.rdy)}</div><div class="row" style="margin-top:12px"><button id="lTestR">Imprimir etiqueta de prueba en el rollo</button></div></div>
   <p class="mute" style="margin-top:12px">Vista previa al doble de tamaño:</p><div style="background:#fff;color:#000;border:1px solid var(--line);width:max-content;max-width:100%;zoom:2;border-radius:6px">${D.items[0]?labelHTML(D.items[0]):''}</div>
   <div class="row" style="margin-top:14px"><button class="pri" id="lSave">Guardar</button></div>`}
  if(S.tab==='emps')body=`<table class="stack"><thead><tr><th>Nombre</th><th>Puesto</th><th>Permisos</th><th>Activo</th><th></th></tr></thead><tbody>${D.employees.map(e=>`<tr><td>${esc(e.name)}</td><td>${ROLES[e.role].n}</td><td class="mute">${e.role==='owner'?'Todo':e.perms.map(p=>PERMS[p]).join(', ')}</td><td>${e.active?'Sí':'No'}</td><td><button data-e="${e.id}">Editar</button></td></tr>`).join('')}</tbody></table><button class="pri" id="eAdd" style="margin-top:12px">+ Empleado</button>`;
@@ -809,17 +833,16 @@ function settingsView(){
   <p class="mute" style="margin-top:16px">Para instalarla: en iPhone o iPad abre en Safari → Compartir → Agregar a inicio. En computadora, en Chrome o Edge usa el ícono Instalar de la barra de direcciones.</p>`;
  $('view').innerHTML=`<h1>Ajustes</h1><div class="row scroll" style="flex-wrap:nowrap;margin-bottom:14px">${Object.entries(T).map(([k,n])=>`<button data-t="${k}" class="${S.tab===k?'pri':''}" style="flex:none">${n}</button>`).join('')}</div>${body}`;
  $('view').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;settingsView()});
- const done=m=>{save();toast(m||'Guardado');render()};
+ const done=m=>{st._t=Date.now();save();toast(m||'Guardado');render()};
  $('sSave')&&($('sSave').onclick=()=>{$('view').querySelectorAll('[id^=s_]').forEach(el=>{const k=el.id.slice(2);st[k]=el.type==='number'?+el.value:el.value});if($('devStore')){S.store=$('devStore').value;S.f.store=S.store;try{localStorage.setItem('joyeria.device.store',S.store)}catch(e){}}done()});
  if(S.tab==='gold')$('gSave').onclick=()=>{$('view').querySelectorAll('[data-fine]').forEach(el=>{const [c,k]=el.dataset.fine.split('|');st.fine[c][k]=+el.value});st.goldDate=today();logAct('Actualizó precio del oro fino');done('Precio del oro actualizado')};
  if(S.tab==='formula')$('fSaveF').onclick=()=>{$('view').querySelectorAll('[data-fac]').forEach(el=>st.factor[el.dataset.fac]=+el.value);$('view').querySelectorAll('[data-lin]').forEach(el=>{const [c,k]=el.dataset.lin.split('|');st.linea[c][k]=+el.value});st.roundMXN=+$('s_roundMXN').value;logAct('Cambió la fórmula');done()};
  if(S.tab==='stores')$('stSave').onclick=()=>{$('view').querySelectorAll('[data-s]').forEach(el=>{const [id,k]=el.dataset.s.split('|');const s=storeOf(id);s[k]=['iva','mkMen','mkMay'].includes(k)?+el.value:(k==='ivaIncluded'||k==='isStore')?el.value==='true':el.value});done()};
  if(S.tab==='receipt'){$('logoF').onchange=async e=>{if(e.target.files[0]){st.logo=await shrink(e.target.files[0],400);done('Logo guardado')}};$('logoDel')&&($('logoDel').onclick=()=>{st.logo='';done()});
   $('rTest').onclick=()=>printReceipt({number:storeOf(S.store).prefix+'-PRUEBA',storeId:S.store,date:new Date().toISOString(),employee:S.user.name,priceType:S.pt,lines:[{name:'Pieza de prueba',code:'10000001',karat:'14k',weight:3.2,qty:1,price:4990}],subtotal:4990,ivaRate:storeOf(S.store).iva,ivaIncluded:true,iva:storeOf(S.store).iva?4990-4990/(1+storeOf(S.store).iva/100):0,total:4990,payment:'cash',cashGiven:5000})}
- if(S.tab==='labels'){const rd=()=>{const g=id=>$(id).value;const L=st.label;Object.assign(L,{mode:g('l_mode'),under:g('l_under'),keyPre:g('l_keyPre'),keySrc:g('l_keySrc'),keySuf:g('l_keySuf'),side:+g('l_side'),gap:+g('l_gap'),h:+g('l_h')});
+ if(S.tab==='labels'){const rd=()=>{const g=id=>$(id).value;const L=st.label;setDevMode(g('l_mode'));Object.assign(L,{under:g('l_under'),keyPre:g('l_keyPre'),keySrc:g('l_keySrc'),keySuf:g('l_keySuf'),side:+g('l_side'),gap:+g('l_gap'),h:+g('l_h'),rdx:+g('l_rdx'),rdy:+g('l_rdy')});
    ['showKarat','showWeight','showName','showPrice','autoQueue'].forEach(k=>L[k]=$('l_'+k).checked);['left','top','hp','vp','w','h','head','dx','dy','cols','rows'].forEach(k=>L.sheet[k]=+g('ls_'+k))};
-  $('l_mode').onchange=()=>{$('l_sheetBox').classList.toggle('hidden',$('l_mode').value!=='sheet');$('l_rollBox').classList.toggle('hidden',$('l_mode').value!=='roll')};
-  $('lSave').onclick=()=>{rd();done()};$('lTest').onclick=()=>{rd();save();printTestSheet()};$('lReset').onclick=()=>{st.label.sheet=SHEET_DEFAULT();done('Medidas de inicio restablecidas')}}
+  $('lSave').onclick=()=>{rd();done()};$('lTest').onclick=()=>{rd();save();printTestSheet()};$('lTestR').onclick=()=>{rd();save();printTestRoll()};$('lReset').onclick=()=>{st.label.sheet=SHEET_DEFAULT();done('Medidas de inicio restablecidas')}}
  if(S.tab==='sync'){$('sbOn')&&($('sbOn').onclick=()=>sbConnect($('sb_url').value,$('sb_key').value,$('sb_mail').value,$('sb_pass').value));$('sbOff')&&($('sbOff').onclick=()=>confirmModal('¿Desconectar este dispositivo? Los datos en línea no se borran.',sbDisconnect))}
  if(S.tab==='emps'){$('eAdd').onclick=()=>empForm();$('view').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>empForm(D.employees.find(e=>e.id===b.dataset.e)))}
  if(S.tab==='data'){$('tpl').onclick=()=>template().catch(e=>toast(e.message));$('impF').onchange=e=>e.target.files[0]&&importFile(e.target.files[0]);
@@ -838,7 +861,7 @@ function empForm(e){
   $('eC').onclick=closeModal;
   $('eS').onclick=()=>{e.name=$('e_name').value.trim();e.pin=$('e_pin').value.trim();e.role=$('e_role').value;e.active=$('e_active').value==='true';e.perms=e.role==='owner'?ROLES.owner.p.slice():[...$('mbox').querySelectorAll('[data-p]:checked')].map(x=>x.dataset.p);
    if(!e.name)return toast('Escribe el nombre');if(!/^\d{4}$/.test(e.pin))return toast('El PIN debe tener 4 dígitos');
-   if(D.employees.some(x=>x.id!==e.id&&x.pin===e.pin))return toast('Ese PIN ya lo usa otra persona');
+   if(D.employees.some(x=>x.id!==e.id&&x.pin===e.pin))return toast('Ese PIN ya lo usa otra persona');e.updatedAt=Date.now();
    if(!isNew){const o=D.employees.find(x=>x.id===e.id);if(o.role==='owner'&&(e.role!=='owner'||!e.active)&&D.employees.filter(x=>x.role==='owner'&&x.active).length<2)return toast('Debe quedar al menos una dueña activa');Object.assign(o,e)}else D.employees.push(e);
    if(S.user.id===e.id)S.user=D.employees.find(x=>x.id===e.id);
    logAct((isNew?'Agregó':'Editó')+' empleado '+e.name);save();closeModal();settingsView()}};
