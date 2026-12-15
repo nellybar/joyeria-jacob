@@ -122,15 +122,23 @@ const PRICE_DEFAULTS=()=>({fine:{MXN:{gold:2700,silver:25},USD:{gold:135,silver:
 const SHEET_DEFAULT=()=>({name:'Avery Presta 94749 (45 por hoja)',cols:3,rows:15,w:2.5,h:0.5,head:0.92,left:0.26,top:0.67,hp:2.735,vp:0.65,dx:0,dy:0});
 const LABEL_DEFAULT=()=>({mode:'sheet',sheet:SHEET_DEFAULT(),autoQueue:true,side:22,gap:12,h:13,under:'key',keyPre:'91',keySuf:'00',keySrc:'men',showKarat:true,showWeight:true,showName:false,showPrice:false});
 function migrate(D){
- if((D.ver||1)<2){const s=D.settings;Object.assign(s,PRICE_DEFAULTS());
+ if((D.ver||1)<2&&!D.settings.fine){const s=D.settings;Object.assign(s,PRICE_DEFAULTS());
   D.stores.forEach(st=>{st.mkMen=st.id==='us'?60:+s.markupMen||40;st.mkMay=st.id==='us'?60:+s.markupMay||20;if(st.business==null)st.business=st.id==='us'?'Nombre pendiente (EE. UU.)':'';if(st.iva===16)st.iva=0});
   if(s.business==='Mi Joyería')s.business='Joyería Jacob';
   if(/^Cambios dentro de los 7 días siguientes con este recibo/.test(s.returnPolicy))s.returnPolicy='Garantía: todas nuestras piezas son de oro 100% garantizado en el kilataje marcado. Si alguna vez una pieza no es del kilataje indicado, le devolvemos su dinero. Cambios: dentro de los 7 días siguientes a la compra, presentando este recibo, con la pieza sin uso, en buen estado y con su etiqueta. No hay devoluciones de dinero, salvo por garantía del oro. Piezas ajustadas, grabadas o hechas sobre pedido no tienen cambio.';
   if(s.thanks==='¡Gracias por su compra!')s.thanks='¡Gracias por su compra en Joyería Jacob! Oro 100% garantizado.';
-  s.label=LABEL_DEFAULT();D.items.forEach(i=>{if(i.laborPerGram!==undefined&&i.linea===undefined){i.linea=i.laborPerGram;delete i.laborPerGram}});D.ver=2}
+  if(!s.label||s.label.under==null)s.label=LABEL_DEFAULT();D.items.forEach(i=>{if(i.laborPerGram!==undefined&&i.linea===undefined){i.linea=i.laborPerGram;delete i.laborPerGram}});D.ver=2}
  if(D.ver<3){const gone=new Set(D.items.filter(i=>i.storeId==='us').map(i=>i.id));D.stores=D.stores.filter(s=>s.id!=='us');D.items=D.items.filter(i=>!gone.has(i.id));D.sales=D.sales.filter(s=>s.storeId!=='us');D.ver=3}
  if(D.ver<4){const L=D.settings.label;if(!L.sheet){L.sheet=SHEET_DEFAULT();L.mode='sheet';L.autoQueue=true}D.ver=4}
- return D;
+ ensureSettings(D);return D;
+}
+/* Completa lo que falte en los ajustes (por ejemplo, ajustes que llegan de otro dispositivo con una versión anterior) sin borrar nada. */
+function ensureSettings(D){const s=D.settings||(D.settings={});const P=PRICE_DEFAULTS();
+ ['fine','factor','linea'].forEach(k=>{if(!s[k])s[k]=P[k]});['MXN'].forEach(c=>{s.fine[c]=s.fine[c]||P.fine[c];s.linea[c]=s.linea[c]||P.linea[c]});
+ const L0=LABEL_DEFAULT();s.label=Object.assign({},L0,s.label||{});s.label.sheet=Object.assign(SHEET_DEFAULT(),s.label.sheet||{});
+ if(s.label.side==null)s.label.side=L0.side;
+ D.stores.forEach(st=>{if(st.mkMen==null)st.mkMen=40;if(st.mkMay==null)st.mkMay=20;if(st.business==null)st.business=''});
+ if(!D.ver||D.ver<4)D.ver=4;
 }
 function seed(){
  const stores=[
@@ -709,9 +717,9 @@ async function sbPull(initial){
  let rows=[];for(let from=0;;from+=1000){const {data,error}=await SB.c.from('docs').select('id,kind,data').order('id').range(from,from+999);if(error)throw error;rows=rows.concat(data);if(data.length<1000)break}
  SB.on=true;
  if(!rows.length&&initial){SB.last=new Map();await sbPush();return}
- const n={ver:1,stores:D.stores,settings:D.settings,employees:[],items:[],sales:[],seq:D.seq,rseq:D.rseq,log:D.log};
+ const n={ver:D.ver,stores:D.stores,settings:D.settings,employees:[],items:[],sales:[],seq:D.seq,rseq:D.rseq,log:D.log};
  rows.forEach(r=>{if(r.kind==='meta'){n.stores=r.data.stores;n.settings=r.data.settings}else if(r.kind==='item')n.items.push(r.data);else if(r.kind==='sale')n.sales.push(r.data);else if(r.kind==='emp')n.employees.push(r.data)});
- n.sales.sort((a,b)=>a.date<b.date?1:-1);n.items.sort((a,b)=>a.created<b.created?-1:1);
+ ensureSettings(n);n.sales.sort((a,b)=>a.date<b.date?1:-1);n.items.sort((a,b)=>a.created<b.created?-1:1);
  if(!n.employees.length)n.employees=D.employees;
  D=n;SB.last=new Map(rows.map(r=>[r.id,JSON.stringify(r.data)]));SB.err='';
  if(S.user)S.user=D.employees.find(e=>e.id===S.user.id&&e.active)||null;
@@ -721,7 +729,7 @@ function sbApply(r,del){
  if(!r||!r.id)return;const id=r.id,[k,x]=id.split(':');
  if(del){if(!SB.last.has(id))return;SB.last.delete(id);if(k==='i')D.items=D.items.filter(i=>i.id!==x);if(k==='s')D.sales=D.sales.filter(i=>i.id!==x);if(k==='e')D.employees=D.employees.filter(i=>i.id!==x)}
  else{const js=JSON.stringify(r.data);if(SB.last.get(id)===js)return;SB.last.set(id,js);
-  if(r.kind==='meta'){D.stores=r.data.stores;D.settings=r.data.settings}
+  if(r.kind==='meta'){D.stores=r.data.stores;D.settings=r.data.settings;ensureSettings(D)}
   else{const arr={item:D.items,sale:D.sales,emp:D.employees}[r.kind];if(!arr)return;const ix=arr.findIndex(o=>o.id===r.data.id);if(ix>=0)arr[ix]=r.data;else if(r.kind==='sale')arr.unshift(r.data);else arr.push(r.data)}}
  if(S.user){S.user=D.employees.find(e=>e.id===S.user.id&&e.active)||null}
  localSave();refresh();
