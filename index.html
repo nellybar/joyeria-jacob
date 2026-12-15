@@ -174,6 +174,7 @@ localSave();
 const S={user:null,pt:'menudeo',costUntil:0,view:'inv',cart:[],saleType:null,f:{store:'',q:'',cat:'',metal:'',karat:'',status:'in',min:'',max:'',from:'',to:'',sup:'',sort:'created'},page:0,lastAct:Date.now()};
 try{S.store=localStorage.getItem('joyeria.device.store')||'t1'}catch(e){S.store='t1'}
 if(!D.stores.some(s=>s.id===S.store))S.store=D.stores[0].id;
+S.f.store=S.store;
 
 /* ============ Utilidades ============ */
 const $=id=>document.getElementById(id);
@@ -324,7 +325,7 @@ function chrome(){
  $('nav').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));
  document.documentElement.style.setProperty('--hh',$('top').offsetHeight+'px');
 }
-$('storeSel').onchange=e=>{S.store=e.target.value;try{localStorage.setItem('joyeria.device.store',S.store)}catch(x){}S.f.store='';render()};
+$('storeSel').onchange=e=>{S.store=e.target.value;try{localStorage.setItem('joyeria.device.store',S.store)}catch(x){}S.f.store=S.store;render()};
 $('pMen').onclick=()=>{S.pt='menudeo';render()};
 $('pMay').onclick=()=>{S.pt='mayoreo';render()};
 $('userBtn').onclick=logout;
@@ -377,7 +378,7 @@ function invView(){
  const gw={};r.forEach(i=>{if(i.karat&&i.karat!=='N/A')gw[i.karat]=(gw[i.karat]||0)+(+i.weight||0)*(+i.qty||1)});
  $('view').innerHTML=`
  <div class="scanbar"><input id="scan" placeholder="Escanea o escribe código / nombre" autocomplete="off" aria-label="Escanear"><button id="camB">Cámara</button>${can('addItem')?'<button class="pri" id="addB">+ Pieza</button>':''}</div>
- <details ${Object.entries(f).some(([k,v])=>v&&!['status','sort','q'].includes(k))?'open':''} class="card"><summary style="cursor:pointer;font-weight:600">Filtros</summary>
+ <details ${Object.entries(f).some(([k,v])=>v&&!['status','sort','q','store'].includes(k))?'open':''} class="card"><summary style="cursor:pointer;font-weight:600">Filtros</summary>
  <div class="grid" style="margin-top:10px">
   <label>Ubicación<select id="fstore">${opts(D.stores.map(s=>[s.id,s.name]),f.store,'Todas')}</select></label>
   <label>Categoría<select id="fcat">${opts(list('categories'),f.cat,'Todas')}</select></label>
@@ -401,7 +402,7 @@ function invView(){
  sc.onkeydown=e=>{if(e.key==='Enter'){const it=findCode(sc.value);if(it){f.q='';sc.value='';handleScan(it.code)}}};
  $('camB').onclick=cameraScan;$('addB')&&($('addB').onclick=()=>itemForm());
  [['fstore','store'],['fcat','cat'],['fmetal','metal'],['fkarat','karat'],['fstatus','status'],['fsup','sup'],['fmin','min'],['fmax','max'],['ffrom','from'],['fto','to'],['fsort','sort']].forEach(([id,k])=>$(id).onchange=e=>{f[k]=e.target.value;S.page=0;invView()});
- $('fclear').onclick=()=>{Object.assign(f,{store:'',q:'',cat:'',metal:'',karat:'',status:'in',min:'',max:'',from:'',to:'',sup:'',sort:'created'});invView()};
+ $('fclear').onclick=()=>{Object.assign(f,{store:S.store,q:'',cat:'',metal:'',karat:'',status:'in',min:'',max:'',from:'',to:'',sup:'',sort:'created'});invView()};
  $('costB')&&($('costB').onclick=toggleCost);
  $('xlsB').onclick=()=>exportItems(r);
  $('lblB')&&($('lblB').onclick=()=>{printLabels(r)});
@@ -755,7 +756,7 @@ function settingsView(){
  $('view').innerHTML=`<h1>Ajustes</h1><div class="row scroll" style="flex-wrap:nowrap;margin-bottom:14px">${Object.entries(T).map(([k,n])=>`<button data-t="${k}" class="${S.tab===k?'pri':''}" style="flex:none">${n}</button>`).join('')}</div>${body}`;
  $('view').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;settingsView()});
  const done=m=>{save();toast(m||'Guardado');render()};
- $('sSave')&&($('sSave').onclick=()=>{$('view').querySelectorAll('[id^=s_]').forEach(el=>{const k=el.id.slice(2);st[k]=el.type==='number'?+el.value:el.value});if($('devStore')){S.store=$('devStore').value;try{localStorage.setItem('joyeria.device.store',S.store)}catch(e){}}done()});
+ $('sSave')&&($('sSave').onclick=()=>{$('view').querySelectorAll('[id^=s_]').forEach(el=>{const k=el.id.slice(2);st[k]=el.type==='number'?+el.value:el.value});if($('devStore')){S.store=$('devStore').value;S.f.store=S.store;try{localStorage.setItem('joyeria.device.store',S.store)}catch(e){}}done()});
  if(S.tab==='gold')$('gSave').onclick=()=>{$('view').querySelectorAll('[data-fine]').forEach(el=>{const [c,k]=el.dataset.fine.split('|');st.fine[c][k]=+el.value});st.goldDate=today();logAct('Actualizó precio del oro fino');done('Precio del oro actualizado')};
  if(S.tab==='formula')$('fSaveF').onclick=()=>{$('view').querySelectorAll('[data-fac]').forEach(el=>st.factor[el.dataset.fac]=+el.value);$('view').querySelectorAll('[data-lin]').forEach(el=>{const [c,k]=el.dataset.lin.split('|');st.linea[c][k]=+el.value});st.roundMXN=+$('s_roundMXN').value;logAct('Cambió la fórmula');done()};
  if(S.tab==='stores')$('stSave').onclick=()=>{$('view').querySelectorAll('[data-s]').forEach(el=>{const [id,k]=el.dataset.s.split('|');const s=storeOf(id);s[k]=['iva','mkMen','mkMay'].includes(k)?+el.value:(k==='ivaIncluded'||k==='isStore')?el.value==='true':el.value});done()};
