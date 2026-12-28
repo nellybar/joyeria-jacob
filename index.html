@@ -377,7 +377,7 @@ setInterval(()=>{if(S.user&&+D.settings.autolock>0&&Date.now()-S.lastAct>D.setti
  if(S.costUntil&&Date.now()>S.costUntil){S.costUntil=0;rerenderCost()}},1000);
 
 /* ============ Encabezado y navegación ============ */
-const VIEWS=[['inv','Inventario',null],['sell','Vender','sell'],['sales','Ventas',null],['reports','Reportes','reports'],['settings','Ajustes','settings']];
+const VIEWS=[['inv','Inventario',null],['sell','Vender','sell'],['sales','Ventas',null],['web','En línea','sell'],['reports','Reportes','reports'],['settings','Ajustes','settings']];
 function chrome(){
  $('top').classList.remove('hidden');$('nav').classList.remove('hidden');
  $('bname').textContent=bizOf(S.store);
@@ -385,7 +385,7 @@ function chrome(){
  $('storeSel').innerHTML=opts(D.stores.map(s=>[s.id,s.name]),S.store);
  $('userBtn').textContent=S.user.name+' · Salir';
  $('pMen').classList.toggle('on',S.pt==='menudeo');$('pMay').classList.toggle('on',S.pt==='mayoreo');
- $('nav').innerHTML=VIEWS.filter(v=>!v[2]||can(v[2])).map(v=>`<button data-v="${v[0]}" class="${S.view===v[0]?'on':''}">${v[1]}</button>`).join('');
+ $('nav').innerHTML=VIEWS.filter(v=>!v[2]||can(v[2])).map(v=>`<button data-v="${v[0]}" class="${S.view===v[0]?'on':''}">${v[1]}${v[0]==='web'&&webNuevos()?` (${webNuevos()})`:''}</button>`).join('');
  $('nav').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));
  document.documentElement.style.setProperty('--hh',$('top').offsetHeight+'px');
 }
@@ -394,7 +394,7 @@ $('pMen').onclick=()=>{S.pt='menudeo';render()};
 $('pMay').onclick=()=>{S.pt='mayoreo';render()};
 $('userBtn').onclick=logout;
 function go(v){S.view=v;S.page=0;render()}
-function render(){dot();if(!S.user)return loginView();chrome();({inv:invView,sell:sellView,sales:salesView,reports:reportsView,settings:settingsView}[S.view]||invView)()}
+function render(){dot();if(!S.user)return loginView();chrome();({inv:invView,sell:sellView,sales:salesView,web:webView,reports:reportsView,settings:settingsView}[S.view]||invView)()}
 function rerenderCost(){if(!S.user)return;if($('mbox').dataset.item)itemView($('mbox').dataset.item);if(S.view==='inv'||S.view==='reports')render()}
 
 /* ============ Escáner ============ */
@@ -482,6 +482,7 @@ function itemView(id){
  const main=S.pt==='mayoreo'?p.may:p.men,alt=S.pt==='mayoreo'?p.men:p.may;
  modal(`<div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(it.name)}</h2><button id="mx">Cerrar</button></div>
  <p class="mute">${esc(it.code)} · ${esc(storeOf(it.storeId).name)} · ${tag(it.status)} ${(+it.qty||1)>1?'· '+it.qty+' unidades':''}${it.demo?' · pieza de ejemplo':''}</p>
+ <p class="mute">Tienda en línea: ${esc(webEstado(it))}</p>
  <div class="split"><div>${it.photo?`<img class="photo" src="${it.photo}" alt="">`:''}<div class="bc" style="margin-top:10px">${barcodeSVG(it.code)}</div></div>
  <div><div class="mute">${S.pt==='mayoreo'?'Mayoreo':'Menudeo'}</div><div class="price">${esc(money(main,cur))}</div>
  <div class="price alt">${S.pt==='mayoreo'?'Menudeo':'Mayoreo'}: ${esc(money(alt,cur))}</div>
@@ -505,10 +506,10 @@ function itemView(id){
 }
 function confirmModal(msg,ok){modal(`<p style="font-size:18px">${esc(msg)}</p><div class="row"><button class="pri bad" id="cy" style="background:var(--bad);border-color:var(--bad);color:#fff">Sí, continuar</button><button id="cn">Cancelar</button></div>`);$('cy').onclick=()=>{closeModal();ok()};$('cn').onclick=closeModal}
 
-const FIELDS={storeId:'Ubicación',name:'Nombre',category:'Categoría',metal:'Metal',karat:'Kilataje',weight:'Peso',size:'Medida',stoneType:'Piedra',stoneCount:'Cant. piedras',stoneCarat:'Quilates',stoneColor:'Color',stoneClarity:'Pureza / claridad',stoneShape:'Forma / corte',stoneLab:'Certificado',stoneCert:'No. de certificado',stoneDetail:'Detalle piedras',stoneValue:'Valor piedras',mode:'Tipo de precio',priceMen:'Precio menudeo',priceMay:'Precio mayoreo',linea:'Línea por gramo',laborFixed:'Extra fijo (hechura, etc.)',mkMen:'Ganancia menudeo %',mkMay:'Ganancia mayoreo %',cost:'Costo',supplier:'Proveedor',dateBought:'Fecha de compra',qty:'Cantidad',status:'Estado',notes:'Notas'};
+const FIELDS={storeId:'Ubicación',name:'Nombre',category:'Categoría',metal:'Metal',karat:'Kilataje',weight:'Peso',size:'Medida',stoneType:'Piedra',stoneCount:'Cant. piedras',stoneCarat:'Quilates',stoneColor:'Color',stoneClarity:'Pureza / claridad',stoneShape:'Forma / corte',stoneLab:'Certificado',stoneCert:'No. de certificado',stoneDetail:'Detalle piedras',stoneValue:'Valor piedras',mode:'Tipo de precio',priceMen:'Precio menudeo',priceMay:'Precio mayoreo',linea:'Línea por gramo',laborFixed:'Extra fijo (hechura, etc.)',mkMen:'Ganancia menudeo %',mkMay:'Ganancia mayoreo %',cost:'Costo',supplier:'Proveedor',dateBought:'Fecha de compra',qty:'Cantidad',status:'Estado',web:'Tienda en línea',notes:'Notas'};
 function itemForm(it){
  const isNew=!it;it=it?{...it}:{storeId:S.store,name:'',category:'',metal:'Oro amarillo',karat:'14k',weight:'',size:'',stoneType:'Ninguna',stoneCount:'',stoneCarat:'',stoneColor:'',stoneClarity:'',stoneShape:'',stoneLab:'',stoneCert:'',stoneDetail:'',stoneValue:'',mode:'formula',priceMen:'',priceMay:'',linea:'',laborFixed:'',mkMen:'',mkMay:'',cost:'',supplier:'',dateBought:today(),qty:1,status:'in',notes:'',photo:''};
- const showCost=can('viewCost');
+ const base={...it};const showCost=can('viewCost');
  const inp=(k,type='text',extra='')=>`<label>${FIELDS[k]}<input id="f_${k}" type="${type}" ${type==='number'?'inputmode="decimal" step="any"':''} value="${esc(it[k])}" ${extra}></label>`;
  modal(`<h2>${isNew?'Nueva pieza':'Editar '+esc(it.code)}</h2>
  <div class="grid">
@@ -523,6 +524,7 @@ function itemForm(it){
   <label>Certificado<select id="f_stoneLab">${opts(['IGI','GIA','HRD','AGS','Otro'],it.stoneLab,'Sin certificado')}</select></label>${inp('stoneCert')}${inp('stoneDetail')}
   ${inp('qty','number')}
   <label>Estado<select id="f_status">${opts(Object.entries(STATUS).map(([k,v])=>[k,v[0]]),it.status)}</select></label>
+  <label>Tienda en línea<select id="f_web">${opts([['','Mostrar'],['no','No mostrar']],it.web||'')}</select></label>
  </div>
  <h3 style="margin-top:16px">Precio</h3>
  <div class="row" style="margin-bottom:10px"><label style="display:flex;gap:6px;align-items:center"><input type="radio" name="mode" value="formula" style="width:auto;min-height:0" ${it.mode==='formula'?'checked':''}> Calcular con fórmula</label><label style="display:flex;gap:6px;align-items:center"><input type="radio" name="mode" value="fixed" style="width:auto;min-height:0" ${it.mode==='fixed'?'checked':''}> Precio fijo</label></div>
@@ -538,11 +540,14 @@ function itemForm(it){
   const ph=(k,v)=>{const el=$('f_'+k);if(el)el.placeholder=v};const s0={...o,linea:'',mkMen:'',mkMay:''};ph('linea',perGram(s0).lin+' (general)');ph('mkMen',marg(s0,'menudeo')+'% (tienda)');ph('mkMay',marg(s0,'mayoreo')+'% (tienda)');
   $('fPrev').innerHTML=`Menudeo <b>${esc(money(p.men,cur))}</b> · Mayoreo <b>${esc(money(p.may,cur))}</b>${o.mode==='formula'?` <span class="mute">· [(oro fino ${esc(money(p.pg.fine,cur))} × ${p.pg.f}) + línea ${esc(money(p.pg.lin,cur))}] × (1 + ganancia) × ${+o.weight||0} g${(+o.laborFixed||0)+(+o.stoneValue||0)?' + extras':''}</span>`:''}${showCost&&o.cost!==''?` · <span class="mute">ganancia menudeo ${esc(money(p.men-o.cost,cur))}</span>`:''}`};
  $('mbox').querySelectorAll('input,select').forEach(e=>e.addEventListener('input',upd));upd();
- $('f_photo').onchange=async e=>{const f=e.target.files[0];if(!f)return;it.photo=await uploadPhoto(await shrink(f,600));$('phPrev').src=it.photo;$('phPrev').classList.remove('hidden')};
+ $('f_photo').onchange=async e=>{const f=e.target.files[0];if(!f)return;it.photo=await uploadPhoto(await shrink(f,SB.on?1400:600));$('phPrev').src=it.photo;$('phPrev').classList.remove('hidden')};
  $('phDel')&&($('phDel').onclick=()=>{it.photo='';$('phPrev').classList.add('hidden')});
  const doSave=async(print)=>{const o=read();o.updatedAt=Date.now();o.photo=it.photo;if(!o.name){toast('Escribe un nombre');return}if(!o.category){toast('Elige una categoría');return}
   if(isNew){$('fSave').disabled=true;o.id=uid();o.code=await newCode(o.storeId);o.lblPending=!!D.settings.label.autoQueue&&!print;o.created=new Date().toISOString();o.history=[{t:o.created,u:S.user.name,what:'Creada'}];if(!showCost){o.cost='';o.supplier='';}D.items.push(o);logAct('Creó '+o.code)}
-  else{const old=D.items.find(i=>i.id===o.id);const ch=Object.keys(FIELDS).filter(k=>String(old[k]??'')!==String(o[k]??'')).map(k=>k==='cost'?'Costo cambiado':`${FIELDS[k]}: ${old[k]??''} → ${o[k]??''}`);
+  else{const old=D.items.find(i=>i.id===o.id);if(!old){toast('Esta pieza ya no existe');closeModal();return}
+   /* Lo que no se tocó aquí se queda como está ahora: la pieza pudo apartarse en línea mientras se editaba. */
+   Object.keys(FIELDS).forEach(k=>{if(String(base[k]??'')===String(o[k]??''))o[k]=old[k]});if(o.photo===base.photo)o.photo=old.photo;
+   const ch=Object.keys(FIELDS).filter(k=>String(old[k]??'')!==String(o[k]??'')).map(k=>k==='cost'?'Costo cambiado':`${FIELDS[k]}: ${old[k]??''} → ${o[k]??''}`);
    if(old.photo!==o.photo)ch.push('Foto cambiada');o.history=[...(ch.length?[{t:new Date().toISOString(),u:S.user.name,what:ch.join('; ')}]:[]),...(old.history||[])];Object.assign(old,o);logAct('Editó '+o.code)}
   save();toast(isNew?'Pieza guardada con código '+o.code:'Cambios guardados');itemView(o.id);if(print)printLabels([D.items.find(i=>i.id===o.id)]);if(S.view==='inv')invView()};
  $('fSave').onclick=()=>doSave(false);$('fSave2')&&($('fSave2').onclick=()=>doSave(true));$('fCancel').onclick=closeModal;
@@ -643,6 +648,52 @@ function salesView(){
   s.void=true;s.voidBy=S.user.name;s.voidAt=new Date().toISOString();s.lines.forEach(l=>{const it=D.items.find(i=>i.id===l.itemId);if(!it)return;if(it.status==='sold'){it.status='in';it.qty=l.qty}else it.qty=(+it.qty||0)+l.qty;it.history=[{t:s.voidAt,u:S.user.name,what:'Regresó por cancelación de '+s.number},...(it.history||[])]});logAct('Canceló '+s.number);save();salesView()})});
 }
 
+/* ============ Tienda en línea ============ */
+const W={rows:[],listo:false,err:'',tab:'apartado',todos:false};
+const WEST={nuevo:['Nuevo','lay'],contactado:['Contactado',''],entregado:['Entregado','in'],cancelado:['Cancelado','sold'],vencido:['Vencido','sold']};
+const webAbierto=p=>p.estado==='nuevo'||p.estado==='contactado';
+const webNuevos=()=>W.rows.filter(p=>p.estado==='nuevo').length;
+const fechaCorta=t=>new Date(t).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'});
+function webEstado(it){if(it.demo)return'no sale (es de ejemplo)';if(it.web==='no')return'oculta';if(it.status==='sold'||it.status==='out')return'no sale ('+STATUS[it.status][0].toLowerCase()+')';if(!it.photo)return'no sale, le falta foto';if(!/^https:/.test(it.photo))return'no sale, la foto no se ha subido (vuelve a elegirla con internet)';if(!(prices(it).men>0))return'no sale, le falta precio';return it.status==='lay'?'visible como apartada':'visible'}
+async function webCarga(){
+ if(!SB.on)return;const {data,error}=await SB.c.from('web_pedidos').select('id,folio,tipo,estado,nombre,tel,comentario,pieza_id,datos,hasta,creado').order('creado',{ascending:false}).limit(300);
+ W.err=error?(/web_pedidos/.test(error.message)?'Falta activar la tienda en línea: ejecuta tienda.sql en Supabase.':error.message):'';W.listo=true;if(!error)W.rows=data;refresh();
+}
+function webInicia(){webCarga();if(W.ch)return;let t;W.ch=SB.c.channel('web').on('postgres_changes',{event:'*',schema:'public',table:'web_pedidos'},()=>{clearTimeout(t);t=setTimeout(webCarga,300)}).subscribe();if(!W.timer)W.timer=setInterval(webCarga,60000)}
+function webView(){
+ const r=W.rows.filter(p=>p.tipo===W.tab&&(W.todos||webAbierto(p)));const n=t=>W.rows.filter(p=>p.tipo===t&&webAbierto(p)).length;
+ $('view').innerHTML=`<h1>En línea</h1><div class="row" style="margin-bottom:14px"><button data-w="apartado" class="${W.tab==='apartado'?'pri':''}">Apartados (${n('apartado')})</button><button data-w="encargo" class="${W.tab==='encargo'?'pri':''}">Encargos (${n('encargo')})</button><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="wTodos" style="width:auto;min-height:0" ${W.todos?'checked':''}> Ver también los cerrados</label></div>
+ ${!SB.on?'<p>Conecta este dispositivo en Ajustes, Sincronización, para ver lo que llega de la tienda en línea.</p>':W.err?`<p class="card">${esc(W.err)}</p>`:!W.listo?'<p>Cargando…</p>':r.length?`<div class="split">${r.map(webTarjeta).join('')}</div>`:`<p class="mute">No hay ${W.tab==='apartado'?'apartados':'encargos'} ${W.todos?'todavía':'abiertos'}.</p>`}`;
+ $('view').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{W.tab=b.dataset.w;webView()});$('wTodos').onchange=e=>{W.todos=e.target.checked;webView()};
+ $('view').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>webAccion(b.dataset.a,W.rows.find(p=>p.id===b.dataset.id),b));
+}
+function webTarjeta(p){
+ const d=p.datos||{},wa='https://wa.me/'+(p.tel.length===10?'52':'')+p.tel+'?text='+encodeURIComponent(`Hola ${p.nombre}, te escribimos de ${D.settings.business} por tu ${p.tipo} ${p.folio}.`);
+ const filas=p.tipo==='apartado'?[['Pieza',d.pieza],['Código',d.codigo],['Está en',d.tienda?storeOf(d.tienda).name:''],['Precio',money(d.precio)],['Se guarda hasta',p.hasta?fechaCorta(p.hasta):'']]
+  :[['Pieza',d.tipo],['Metal',[d.metal,d.kilataje].filter(Boolean).join(', ')],['Color',(d.colores||[]).join(', ')],['Piedras',[(d.piedras||[]).join(', '),d.piedras_detalle].filter(Boolean).join('. ')],['Medida',d.medida],['Parecida a',d.parecida?.n],['Fotos',d.fotos||'']];
+ return`<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(p.nombre)}</h3><span class="tag ${WEST[p.estado]?.[1]||''}">${esc(WEST[p.estado]?.[0]||p.estado)}</span></div>
+ <p class="mute">${esc(p.folio)} · ${esc(p.tel)} · llegó ${esc(fechaCorta(p.creado))}</p>
+ ${p.tipo==='apartado'&&/^https:/.test(d.foto||'')?`<img class="photo" style="max-height:180px;margin-bottom:10px" src="${esc(d.foto)}" alt="">`:''}
+ <dl>${filas.filter(f=>f[1]).map(f=>`<dt>${f[0]}</dt><dd style="overflow-wrap:anywhere">${esc(f[1])}</dd>`).join('')}</dl>${p.comentario?`<p style="overflow-wrap:anywhere;white-space:pre-line">${esc(p.comentario)}</p>`:''}
+ <div class="row" style="margin-top:12px">${p.tipo==='encargo'&&d.fotos?`<button data-a="fotos" data-id="${p.id}">Ver fotos</button>`:''}${webAbierto(p)?`<a href="${esc(wa)}" target="_blank" rel="noopener" style="color:var(--acc2);font-weight:600;padding:10px 4px">WhatsApp</a>${p.estado==='nuevo'?`<button data-a="contactado" data-id="${p.id}">Ya lo contacté</button>`:''}${p.tipo==='apartado'?`<button class="pri" data-a="cobrar" data-id="${p.id}">Cobrar</button>`:`<button class="pri" data-a="entregado" data-id="${p.id}">Terminado</button>`}<button class="bad" data-a="cancelado" data-id="${p.id}">Cancelar</button>`:''}</div></div>`;
+}
+async function webCerrar(p,nuevo){const {error}=await SB.c.rpc('web_cerrar',{pedido:p.id,nuevo,quien:S.user.name});
+ if(error){toast(/YA_CERRADO/.test(error.message)?'Este pedido ya estaba cerrado':'No se pudo guardar. Revisa el internet.');await webCarga();return false}
+ p.estado=nuevo;logAct(`${p.folio}: ${WEST[nuevo][0].toLowerCase()}`);save();
+ if(p.pieza_id&&nuevo!=='contactado'){const {data}=await SB.c.from('docs').select('id,kind,data').eq('id','i:'+p.pieza_id).maybeSingle();if(data)sbApply(data)}
+ return true}
+async function webAccion(a,p,b){
+ if(!p)return;
+ if(a==='fotos'){modal(`<h2>Fotos de ${esc(p.nombre)}</h2><div id="wF"><p>Cargando…</p></div><button id="mx" style="margin-top:14px">Cerrar</button>`);$('mx').onclick=closeModal;
+  const rutas=Array.from({length:Math.min(6,+p.datos.fotos||0)},(_,i)=>`${p.id}/${i+1}.jpg`);const {data,error}=await SB.c.storage.from('encargos').createSignedUrls(rutas,3600);const u=(data||[]).filter(x=>x.signedUrl);
+  if($('wF'))$('wF').innerHTML=error||!u.length?'<p>No se encontraron las fotos.</p>':`<div class="split">${u.map(x=>`<a href="${esc(x.signedUrl)}" target="_blank" rel="noopener"><img class="photo" style="max-height:none" src="${esc(x.signedUrl)}" alt="Foto de referencia"></a>`).join('')}</div>`;return}
+ if(a==='cancelado')return confirmModal(`¿Cancelar ${p.folio} de ${p.nombre}?${p.tipo==='apartado'?' La pieza vuelve a estar disponible.':''}`,async()=>{if(await webCerrar(p,a))toast('Cancelado');render()});
+ b.disabled=true;
+ if(a==='cobrar'){if(await webCerrar(p,'entregado')){const it=D.items.find(i=>i.id===p.pieza_id);S.cust=p.nombre;if(it)addToCart(it,+p.datos.precio||undefined);go('sell');return}}
+ else if(await webCerrar(p,a))toast('Guardado');
+ render();
+}
+
 /* ============ Reportes ============ */
 S.rf={from:today().slice(0,8)+'01',to:today(),store:'',emp:'',cat:''};
 function bars(obj,cur,fmt){const e=Object.entries(obj).sort((a,b)=>b[1]-a[1]);const mx=Math.max(1,...e.map(x=>x[1]));return`<div class="bars">${e.map(([k,v])=>`<div class="r"><span>${esc(k)}</span><div><div class="bar" style="width:${(v/mx*100).toFixed(1)}%"></div></div><span class="num">${esc(fmt?fmt(v):money(v,cur))}</span></div>`).join('')||'<p class="mute">Sin datos</p>'}</div>`}
@@ -727,6 +778,7 @@ async function sbStart(){
  try{await sbClient();const {data:{session}}=await SB.c.auth.getSession();if(!session){SB.err='Falta iniciar la sesión de este dispositivo (Ajustes → Sincronización)';dot();return}
   await sbPull(true);
   if(!SB.ch)SB.ch=SB.c.channel('docs').on('postgres_changes',{event:'*',schema:'public',table:'docs'},p=>sbApply(p.eventType==='DELETE'?p.old:p.new,p.eventType==='DELETE')).subscribe();
+  webInicia();
   if(!SB.timer)SB.timer=setInterval(()=>{if(SB.dirty||SB.err)sbPush()},15000);
   window.addEventListener('online',()=>sbPush());
  }catch(e){SB.err=e.message||String(e)}dot();
@@ -779,12 +831,12 @@ async function sbConnect(url,key,email,pass){
  catch(e){SB.err=e.message||String(e);toast('No se pudo conectar: '+SB.err)}
  S.user?settingsView():render();
 }
-async function sbDisconnect(){try{SB.c&&await SB.c.auth.signOut()}catch(e){}try{localStorage.removeItem('joyeria.sb')}catch(e){}SB.cfg=null;SB.c=null;SB.on=false;SB.ch=null;toast('Este dispositivo dejó de sincronizar');settingsView()}
+async function sbDisconnect(){try{SB.c&&await SB.c.auth.signOut()}catch(e){}try{localStorage.removeItem('joyeria.sb')}catch(e){}SB.cfg=null;SB.c=null;SB.on=false;SB.ch=null;W.ch=null;W.rows=[];W.listo=false;toast('Este dispositivo dejó de sincronizar');settingsView()}
 
 /* ============ Ajustes ============ */
 S.tab='gold';
 function settingsView(){
- const T={gold:'Precio del oro',formula:'Fórmula',stores:'Tiendas e IVA',receipt:'Recibo y logo',labels:'Etiquetas',emps:'Empleados',lists:'Listas',data:'Excel y respaldo',sync:'Sincronización',device:'Este dispositivo'};
+ const T={gold:'Precio del oro',formula:'Fórmula',stores:'Tiendas e IVA',receipt:'Recibo y logo',labels:'Etiquetas',emps:'Empleados',lists:'Listas',data:'Excel y respaldo',web:'Tienda en línea',sync:'Sincronización',device:'Este dispositivo'};
  const st=D.settings;
  let body='';
  if(S.tab==='gold')body=`<p>Escribe el precio del <b>oro fino por gramo</b> de hoy. Todas las piezas con fórmula se recalculan solas. Última actualización: <b>${esc(st.goldDate)}</b>.</p>
@@ -829,6 +881,7 @@ function settingsView(){
   <div class="card"><p><b>Estado:</b> ${!SB.cfg?.url?'No conectado; los datos viven solo en este dispositivo.':SB.on&&!SB.err?'Conectado y en línea.':esc(SB.err||'Conectando…')}</p>
   ${SB.cfg?.url?`<p class="mute">${esc(SB.cfg.url)}</p><button class="bad" id="sbOff">Desconectar este dispositivo</button>`:`<div class="grid"><label>URL del proyecto<input id="sb_url" value="${esc(SB_URL)}"></label><label>Clave pública (anon / publishable)<input id="sb_key" value="${esc(SB_KEY)}"></label><label>Correo de la cuenta de la tienda<input id="sb_mail" type="email" autocomplete="username"></label><label>Contraseña<input id="sb_pass" type="password" autocomplete="current-password"></label></div><button class="pri" id="sbOn" style="margin-top:12px">Conectar</button>
   <p class="mute">El primer dispositivo que se conecte sube sus datos. Los demás descargan lo que ya está en línea.</p>`}</div>`;
+ if(S.tab==='web'){const W=st.web||{};body=`<div class="grid"><label>WhatsApp de la tienda (10 dígitos)<input id="w_wa" type="tel" value="${esc(W.whatsapp||'')}"></label><label>Horas que se guarda un apartado<input id="w_h" type="number" min="1" max="720" value="${esc(W.horas||48)}"></label></div><button class="pri" id="wSave" style="margin-top:14px">Guardar</button><p class="mute" style="margin-top:16px">En la tienda en línea salen solas todas las piezas que tienen foto y precio de menudeo, y desaparecen al venderse. Para ocultar una, ábrela, toca Editar y elige "No mostrar".</p>`}
  if(S.tab==='device')body=`<div class="grid"><label>Este dispositivo está en<select id="devStore">${opts(D.stores.map(s=>[s.id,s.name]),S.store)}</select></label><label>Cerrar sesión tras (minutos sin uso, 0 = nunca)<input id="s_autolock" type="number" value="${st.autolock}"></label></div><button class="pri" id="sSave" style="margin-top:14px">Guardar</button>
   <p class="mute" style="margin-top:16px">Para instalarla: en iPhone o iPad abre en Safari → Compartir → Agregar a inicio. En computadora, en Chrome o Edge usa el ícono Instalar de la barra de direcciones.</p>`;
  $('view').innerHTML=`<h1>Ajustes</h1><div class="row scroll" style="flex-wrap:nowrap;margin-bottom:14px">${Object.entries(T).map(([k,n])=>`<button data-t="${k}" class="${S.tab===k?'pri':''}" style="flex:none">${n}</button>`).join('')}</div>${body}`;
@@ -843,6 +896,7 @@ function settingsView(){
  if(S.tab==='labels'){const rd=()=>{const g=id=>$(id).value;const L=st.label;setDevMode(g('l_mode'));Object.assign(L,{under:g('l_under'),keyPre:g('l_keyPre'),keySrc:g('l_keySrc'),keySuf:g('l_keySuf'),side:+g('l_side'),gap:+g('l_gap'),h:+g('l_h'),rdx:+g('l_rdx'),rdy:+g('l_rdy')});
    ['showKarat','showWeight','showName','showPrice','autoQueue'].forEach(k=>L[k]=$('l_'+k).checked);['left','top','hp','vp','w','h','head','dx','dy','cols','rows'].forEach(k=>L.sheet[k]=+g('ls_'+k))};
   $('lSave').onclick=()=>{rd();done()};$('lTest').onclick=()=>{rd();save();printTestSheet()};$('lTestR').onclick=()=>{rd();save();printTestRoll()};$('lReset').onclick=()=>{st.label.sheet=SHEET_DEFAULT();done('Medidas de inicio restablecidas')}}
+ if(S.tab==='web')$('wSave').onclick=()=>{const t=$('w_wa').value.replace(/\D/g,''),h=+$('w_h').value;if(t&&t.length<10)return toast('El WhatsApp debe tener 10 dígitos');if(!(h>=1&&h<=720))return toast('Las horas van de 1 a 720');st.web={whatsapp:t,horas:h};logAct('Cambió los ajustes de la tienda en línea');done()};
  if(S.tab==='sync'){$('sbOn')&&($('sbOn').onclick=()=>sbConnect($('sb_url').value,$('sb_key').value,$('sb_mail').value,$('sb_pass').value));$('sbOff')&&($('sbOff').onclick=()=>confirmModal('¿Desconectar este dispositivo? Los datos en línea no se borran.',sbDisconnect))}
  if(S.tab==='emps'){$('eAdd').onclick=()=>empForm();$('view').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>empForm(D.employees.find(e=>e.id===b.dataset.e)))}
  if(S.tab==='data'){$('tpl').onclick=()=>template().catch(e=>toast(e.message));$('impF').onchange=e=>e.target.files[0]&&importFile(e.target.files[0]);

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Joyería Jacob</title>
+<meta name="description" content="Joyería de oro en Palma 30, Centro Joyero, Ciudad de México. Aparta en línea, recoge en la tienda o encarga tu pieza.">
+<meta name="claude:search" content="Online store for a gold jewelry shop in Mexico City, in Spanish. Shoppers browse pieces by category and karat, reserve one online to pick up at the store, or send a custom order with several reference photos, metal, karat, colors and stones. Warm beige and brown storefront with jewelry photographed on linen.">
+<meta name="theme-color" content="#f5efe6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Ysabeau:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f5efe6;--sand:#e6dac8;--cafe:#46301f;--mute:#76604d;--line:#d3c3ae;--ink:#2c1f15}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Ysabeau,"Gill Sans","Trebuchet MS",sans-serif;font-variant-numeric:lining-nums;overflow-x:clip}
+h1,h2,h3,p,ul,dl,dd,fieldset{margin:0;padding:0}
+h1,h2,h3{font-weight:400;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(40px,5.4vw,72px)}h2{font-size:clamp(30px,3.2vw,42px)}
+a{color:inherit;text-underline-offset:4px}img{display:block;max-width:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:4px 26px;border:1px solid var(--cafe);border-radius:0;background:none;cursor:pointer;font-weight:500;text-decoration:none;text-align:center}
+.pri{background:var(--cafe);color:#fff}.pri:hover{background:#5d4330}
+button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:2px solid var(--cafe);outline-offset:3px}
+.w{padding-inline:max(16px,calc((100vw - 1320px)/2))}
+header{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:4px 30px;min-height:68px}
+header .m{font-size:27px;text-decoration:none;margin-inline-end:auto;white-space:nowrap}
+header .m img{height:44px;width:auto}
+header a:not(.m){text-decoration:none;padding-block:10px}header a:not(.m):hover{text-decoration:underline}
+.li{border:0;padding:0;min-height:44px;text-decoration:underline;text-underline-offset:4px;font-weight:400}
+.hero{position:relative}
+.hero img{width:100%;height:min(74vh,54vw);object-fit:cover;object-position:60% 55%}
+.hero h1{position:absolute;left:max(16px,calc((100vw - 1320px)/2));bottom:clamp(24px,5vw,64px);max-width:6.5em}
+.cat{padding-block:64px 88px}
+.top{display:flex;flex-wrap:wrap;gap:18px 40px;align-items:end;justify-content:space-between;margin-bottom:28px}
+.top p{color:var(--mute);margin-top:8px;max-width:34em}
+.fil{display:flex;flex-wrap:wrap;gap:12px}
+label,legend{display:block;font-size:16px;color:var(--mute);padding:0}
+input,select,textarea{display:block;margin-top:4px;color:var(--ink);font-size:18px;min-height:50px;padding:10px 12px;border:1px solid #a8937c;border-radius:0;background:#fffdf9;width:100%}
+.fil input{width:210px}
+.tabs{display:flex;gap:4px 24px;overflow-x:auto;margin-bottom:28px}
+.tabs button{flex:none;border:0;padding:0;font-weight:400;color:var(--mute)}
+.tabs button[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-underline-offset:8px}
+.tabs :focus-visible{outline-offset:-3px}
+.g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px 24px}
+.p{display:block;text-align:start;border:0;padding:0;font-weight:400;align-self:start}
+.p img{aspect-ratio:4/5;width:100%;height:auto;object-fit:cover;background:var(--sand);margin-bottom:12px}
+.p:hover b{text-decoration:underline;text-underline-offset:4px}
+.p b{font-weight:500;display:block;line-height:1.3}
+.p span{color:var(--mute);display:block}
+.p.no img{opacity:.5}
+.vac{grid-column:1/-1;display:grid;gap:14px;justify-items:start;padding-block:24px}
+.enc{background:var(--sand);padding-block:72px 80px;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:40px 7vw}
+.enc>div{display:grid;gap:16px;align-content:start}
+form{display:grid;gap:22px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+fieldset{border:0}
+.ch{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.ch label{display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 16px;border:1px solid #a8937c;background:#fffdf9;color:var(--ink);font-size:17px;cursor:pointer}
+.ch label:has(:checked){background:var(--cafe);color:#fff;border-color:var(--cafe)}
+.ch label:has(:focus-visible){outline:2px solid var(--cafe);outline-offset:3px}
+.ch input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;margin:0;padding:0}
+.ch i{width:20px;height:20px;border-radius:50%;border:1px solid #fff}
+.fs{display:grid;grid-template-columns:repeat(auto-fill,112px);gap:12px;margin-top:8px}
+.fs>div{position:relative}.fs img{width:112px;height:112px;object-fit:cover}
+.fs button{position:absolute;top:0;right:0;min-height:36px;width:36px;padding:0;border:0;background:#fffdf9;font-size:22px;line-height:1}
+.fs label{display:grid;place-items:center;text-align:center;width:112px;height:112px;border:1px dashed var(--cafe);color:var(--cafe);cursor:pointer;line-height:1.2;padding:8px;position:relative}
+.fs label:has(:focus-visible){outline:2px solid var(--cafe);outline-offset:3px}
+.fs input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
+.ref{display:flex;gap:16px;align-items:center}.ref img{width:84px;height:84px;object-fit:cover}
+.mu{color:var(--mute);font-size:16px}.enc .mu,.enc label,.enc legend{color:#5f4a38}.enc .ch label{color:var(--ink)}.enc .ch label:has(:checked){color:#fff}.enc .fs label{color:var(--cafe)}
+.err{color:#9c1f17}
+.vis{padding-block:72px;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:24px 7vw}
+.vis p{font-size:20px;max-width:32em}.vis div{display:grid;gap:20px;justify-items:start}
+.bs{display:flex;flex-wrap:wrap;gap:12px}
+footer{padding-block:24px 40px;color:var(--mute);border-top:1px solid var(--line);margin-inline:max(16px,calc((100vw - 1320px)/2))}
+dialog{border:0;padding:0;width:min(1040px,100vw);max-width:none;max-height:100dvh;color:var(--ink);background:var(--bg);overscroll-behavior:contain}
+dialog::backdrop{background:rgb(44 31 21/.6)}
+.x{position:sticky;z-index:2;top:8px;margin:8px 8px -58px auto;display:flex;width:50px;padding:0;border:0;background:var(--bg);font-size:28px;line-height:1}
+.pz{display:grid;grid-template-columns:1.1fr 1fr}
+.pz>img{width:100%;height:100%;min-height:520px;object-fit:cover;background:var(--sand)}
+.in{padding:56px 36px 36px;display:grid;align-content:start}
+.in>div,.in>form{display:grid;gap:18px}
+.pr{font-size:26px;line-height:1}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 24px}dt{color:var(--mute)}
+.fo{font-size:40px;line-height:1}
+#ls{width:min(620px,100vw)}#ls>div{padding:32px}
+#ls li{display:grid;grid-template-columns:84px 1fr;gap:16px;align-items:center;padding-block:18px;border-top:1px solid var(--line)}#ls li:only-child.no{display:block}
+#ls ul{list-style:none;margin-top:18px}#ls img{width:84px;height:84px;object-fit:cover}
+[hidden]{display:none!important}
+@media(max-width:860px){header{flex-wrap:wrap;padding-block:8px 4px}header .m{width:100%}header a:not(.m){padding-block:8px}header{gap:0 22px}html{scroll-padding-top:110px}.enc,.vis{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){
+ .g{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 12px}
+ .hero img{height:112vw;object-position:46% 50%}.hero h1{bottom:auto;top:24px}
+ .cat{padding-block:44px 60px}.enc,.vis{padding-block:48px}
+ .fil,.fil label,.fil input{width:100%}.fil label:not(:first-child){width:calc(50% - 6px)}
+ .pz,.two{grid-template-columns:minmax(0,1fr)}.pz>img{min-height:0;height:auto;aspect-ratio:1}.in{padding:24px 16px 36px}
+ dialog{height:100dvh}#ls>div{padding:24px 16px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="w">
+ <a class="m" href="#inicio">Joyería Jacob</a>
+ <a href="#piezas">Piezas</a><a href="#encargo">Encargos</a><a href="#visita">Visita</a>
+ <button class="li" id="mis" hidden></button>
+</header>
+<section class="hero" id="inicio"><img src="fotos/portada.jpg" alt="Anillos y cadena de oro sobre lino" width="1720" height="1118"><h1>Lo que se hereda.</h1></section>
+<main class="cat w" id="piezas">
+ <div class="top"><div><h2>Piezas</h2><p>Aparta en línea sin pagar y recoge en Palma 30.</p></div>
+  <div class="fil"><label>Buscar<input id="q" type="search"></label>
+   <label>Kilataje<select id="k"><option value="">Todos</option></select></label>
+   <label>Ordenar<select id="o"><option value="">Más recientes</option><option value="a">Menor precio</option><option value="d">Mayor precio</option></select></label></div></div>
+ <div class="tabs" id="tabs" role="group" aria-label="Categorías"></div>
+ <div class="g" id="g"><p class="vac">Cargando piezas…</p></div>
+</main>
+<section class="enc w" id="encargo">
+ <div><h2>¿Tienes una pieza en mente?</h2><p>Mándanos fotos de lo que te gusta y dinos cómo la quieres. Te contestamos por WhatsApp o teléfono con precio y tiempo de entrega.</p></div>
+ <form id="ef" novalidate>
+  <div class="ref" id="ref" hidden><img id="ri" alt=""><div>Parecida a: <b id="rn"></b><br><button type="button" class="li" id="rx">Quitar</button></div></div>
+  <fieldset><legend>Fotos de referencia (hasta 5)</legend><div class="fs" id="fs"></div></fieldset>
+  <div class="two"><label>¿Qué pieza es?<select id="etipo"><option value="">Elegir</option><option>Anillo</option><option>Anillo de compromiso</option><option>Argollas de matrimonio</option><option>Cadena</option><option>Collar o gargantilla</option><option>Pulsera o esclava</option><option>Aretes</option><option>Dije o medalla</option><option>Juego</option><option>Otra</option></select></label>
+   <label>Medida o largo (opcional)<input id="emed" maxlength="60" placeholder="Talla 7, 50 cm"></label></div>
+  <fieldset><legend>Metal</legend><div class="ch" id="cmetal"></div></fieldset>
+  <fieldset id="fkil"><legend>Kilataje</legend><div class="ch" id="ckil"></div></fieldset>
+  <fieldset id="fcol"><legend>Color del oro (puedes elegir varios)</legend><div class="ch" id="ccol"></div></fieldset>
+  <fieldset><legend>Piedras (puedes elegir varias)</legend><div class="ch" id="cpie"></div></fieldset>
+  <label id="lpd" hidden>Color, tamaño o cantidad de las piedras (opcional)<input id="epd" maxlength="200"></label>
+  <label>Cuéntanos más (opcional)<textarea id="ecom" rows="3" maxlength="1500" placeholder="Grabado, peso aproximado, presupuesto, para cuándo la necesitas"></textarea></label>
+  <div class="two"><label>Nombre<input id="enom" autocomplete="name" maxlength="80"></label><label>WhatsApp o teléfono<input id="etel" type="tel" autocomplete="tel" maxlength="20"></label></div>
+  <p class="err" id="eer" role="alert" hidden></p>
+  <button class="pri" id="eok" style="justify-self:start">Enviar solicitud</button>
+ </form>
+ <div id="eh" tabindex="-1" hidden><h2>Recibimos tu solicitud</h2><p class="fo" id="efo"></p><p id="eav"></p><button id="eo" style="justify-self:start">Hacer otra solicitud</button></div>
+</section>
+<section class="vis w" id="visita"><h2>Palma 30, Centro Joyero</h2><div>
+ <p>Centro Histórico, Ciudad de México. También apartamos en persona. Todo nuestro oro está garantizado en el kilataje marcado.</p>
+ <div class="bs"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Centro+Joyero+Palma+30+Centro+Hist%C3%B3rico+CDMX">Cómo llegar</a><a class="btn wa" target="_blank" rel="noopener" hidden>WhatsApp</a></div></div></section>
+<footer>Joyería Jacob</footer>
+
+<dialog id="pz" aria-labelledby="pn"><button class="x" aria-label="Cerrar">×</button><div class="pz"><img id="pi" alt=""><div class="in">
+ <div id="v1"><h2 id="pn"></h2><p class="pr" id="pp"></p><dl id="pd"></dl><p id="pa"></p><button class="pri" id="ap">Apartar</button><button id="pe">Pedir una parecida</button><a class="btn wa" id="pw" target="_blank" rel="noopener" hidden>Preguntar por WhatsApp</a></div>
+ <form id="v2" novalidate hidden><h2>Apartar</h2><p><span id="fn"></span>, <span id="fp"></span></p>
+  <label>Nombre<input id="nombre" autocomplete="name" maxlength="80"></label>
+  <label>WhatsApp o teléfono<input id="tel" type="tel" autocomplete="tel" maxlength="20"></label>
+  <label>Comentario (opcional)<textarea id="com" rows="2" maxlength="600"></textarea></label>
+  <p class="err" id="er" role="alert" hidden></p><button class="pri" id="cf">Confirmar</button><p class="mu">No se paga en línea. Recoges y pagas en Palma 30.</p>
+  <button type="button" class="li" id="vo" style="justify-self:start">Volver</button></form>
+ <div id="v3" hidden><h2>Está apartada</h2><p class="fo" id="fo"></p><p id="fx"></p><p>Recógela en Palma 30, Centro Histórico, con este folio y tu nombre.</p><button class="pri" id="seg">Listo</button></div>
+</div></div></dialog>
+<dialog id="ls" aria-labelledby="lt"><button class="x" aria-label="Cerrar">×</button><div><h2 id="lt">Mis apartados</h2><p class="err" id="le" role="alert" hidden></p><ul id="ll"></ul></div></dialog>
+
+<script>
+{
+const URL_='https://ltwqfnqviiwfwdprstew.supabase.co',CLAVE='sb_publishable_XRYscqsYEKDJIPV3Darm1A_kOTijUvX';
+const H={apikey:CLAVE,Authorization:'Bearer '+CLAVE};
+/* Todo lo que la tienda le pide al inventario pasa por aquí. */
+const API=window.MUESTRA||{
+ async rpc(f,a={}){const r=await fetch(`${URL_}/rest/v1/rpc/${f}`,{method:'POST',headers:{...H,'Content-Type':'application/json'},body:JSON.stringify(a)});const t=await r.text();if(!r.ok){let m=t;try{m=JSON.parse(t).message}catch(e){}throw new Error(m||r.status)}return t?JSON.parse(t):null},
+ catalogo(){return this.rpc('tienda_catalogo')},apartar(a){return this.rpc('tienda_apartar',a)},cancelar(id){return this.rpc('tienda_cancelar',{pedido:id})},encargo(a){return this.rpc('tienda_encargo',a)},
+ async imagen(id,n,blob){const r=await fetch(`${URL_}/storage/v1/object/encargos/${id}/${n}.jpg`,{method:'POST',headers:{...H,'Content-Type':'image/jpeg'},body:blob});if(!r.ok)throw new Error('imagen')}};
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const mx=v=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:0}).format(v);
+const fe=t=>new Date(t).toLocaleString('es-MX',{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit',timeZone:'America/Mexico_City'});
+const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const num=t=>t.replace(/\D/g,'');
+const aviso=(el,m)=>{el.hidden=!m;el.textContent=m||''};
+const MSG={NO_DISPONIBLE:'Esta pieza se acaba de apartar o vender.',LIMITE:'Ya tienes varias solicitudes abiertas. Escríbenos o ven a la tienda para continuar.',DATOS:'Revisa tu nombre y teléfono.'};
+const falla=e=>MSG[Object.keys(MSG).find(k=>e.message.includes(k))]||'No se pudo enviar. Revisa tu internet e inténtalo otra vez.';
+const KEY='jacob.apartados';let mis=[];try{mis=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+const guarda=()=>{try{localStorage.setItem(KEY,JSON.stringify(mis))}catch(e){}pintaMis()};
+const vivos=()=>mis.filter(a=>new Date(a.hasta)>Date.now());
+let PZ=[],CFG={horas:48,whatsapp:''},cat='',sel=null,ref=null,fotos=[],cargado=false;
+const wa=t=>`https://wa.me/${num(CFG.whatsapp).length===10?'52':''}${num(CFG.whatsapp)}?text=${encodeURIComponent(t)}`;
+function pintaMis(){const n=vivos().length;$('mis').hidden=!n;$('mis').textContent=`Mis apartados (${n})`}
+async function carga(){
+ try{const r=await API.catalogo();PZ=r.piezas;CFG=r;cargado=true}
+ catch(e){if(!cargado)$('g').innerHTML='<div class="vac"><p>No pudimos cargar las piezas en este momento.</p><button id="re">Intentar otra vez</button></div>';return}
+ const k=$('k').value;$('k').innerHTML='<option value="">Todos</option>'+[...new Set(PZ.map(p=>p.k))].filter(x=>x&&x!=='N/A').sort().map(x=>`<option>${esc(x)}</option>`).join('');$('k').value=k;if($('k').selectedIndex<0)$('k').value='';
+ document.querySelectorAll('.wa').forEach(a=>{a.hidden=!CFG.whatsapp;if(CFG.whatsapp)a.href=wa('Hola, busco una pieza')});
+ lista();if(sel&&$('pz').open&&!$('v1').hidden)abre(sel.id);
+}
+const det=p=>[p.m,p.k==='N/A'?'':p.k,p.g?p.g+'\u00a0g':''].filter(Boolean).join(', ');
+function lista(){
+ const cs=[...new Set(PZ.map(p=>p.c))].sort();if(cat&&!cs.includes(cat))cat='';
+ $('tabs').innerHTML=['',...cs].map(c=>`<button data-c="${esc(c)}" aria-pressed="${c===cat}">${esc(c||'Todas')}</button>`).join('');
+ const q=norm($('q').value.trim()),k=$('k').value,o=$('o').value;
+ const r=PZ.filter(p=>(!cat||p.c===cat)&&(!k||p.k===k)&&(!q||norm([p.n,p.c,p.m,p.d,p.k].join(' ')).includes(q)));
+ if(o)r.sort((a,b)=>o==='a'?a.p-b.p:b.p-a.p);
+ $('g').innerHTML=r.map(p=>`<button class="p ${p.e?'':'no'}" data-p="${esc(p.id)}"><img src="${esc(p.foto)}" alt="" loading="lazy" width="800" height="1000"><b>${esc(p.n)}</b><span>${esc(det(p))}</span>${p.e?mx(p.p):'Apartada'}</button>`).join('')||(PZ.length?'<div class="vac"><p>No hay piezas con esos filtros.</p><button id="lim">Ver todas</button></div>':'<div class="vac"><p>Estamos subiendo nuestras piezas. Mientras tanto, cuéntanos qué buscas.</p><a class="btn" href="#encargo">Hacer un encargo</a></div>');
+}
+const paso=n=>{[1,2,3].forEach(i=>$('v'+i).hidden=i!==n);$('pz').scrollTop=0};
+function abre(id){const p=PZ.find(x=>x.id===id);if(!p){$('pz').close();return}sel=p;
+ $('pi').src=p.foto;$('pi').alt=p.n;$('pn').textContent=$('fn').textContent=p.n;$('pp').textContent=$('fp').textContent=mx(p.p);
+ $('pd').innerHTML=[['Metal',p.m],['Kilataje',p.k==='N/A'?'':p.k],['Peso',p.g?p.g+' g':''],['Piedras',p.d],['Medida',p.x],['Certificado',p.cert]].filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('');
+ $('pa').textContent=p.e?`${p.e===1?'Queda una. ':''}Te la guardamos ${CFG.horas} horas.`:'Está apartada. Si se libera, la verás disponible aquí.';
+ $('ap').hidden=!p.e;if(CFG.whatsapp)$('pw').href=wa(`Hola, me interesa: ${p.n}, ${mx(p.p)}`);aviso($('er'));paso(1);if(!$('pz').open)$('pz').showModal()}
+function misv(){aviso($('le'));$('ll').innerHTML=vivos().map(a=>`<li><img src="${esc(a.foto)}" alt=""><div><b>${esc(a.n)}</b>, ${mx(a.precio)}<br>Folio ${esc(a.folio)}<br><span class="mu">Hasta el ${esc(fe(a.hasta))}</span><br><button class="li" data-x="${esc(a.id)}">Cancelar apartado</button></div></li>`).join('')||'<li class="no">No tienes piezas apartadas.</li>'}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){cat=b.dataset.c;lista();$('tabs').querySelector('[aria-pressed=true]').focus()}};
+$('g').onclick=e=>{const b=e.target.closest('[data-p]');if(b)abre(b.dataset.p);if(e.target.id==='re')carga();if(e.target.id==='lim'){cat='';$('q').value=$('k').value='';lista()}};
+['q','k','o'].forEach(i=>$(i).oninput=lista);
+document.querySelectorAll('.x').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+document.querySelectorAll('dialog').forEach(d=>d.onmousedown=e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}});
+$('mis').onclick=()=>{misv();$('ls').showModal()};
+$('ll').onclick=async e=>{const id=e.target.dataset.x;if(!id)return;e.target.disabled=true;try{await API.cancelar(id);mis=mis.filter(a=>a.id!==id);guarda();misv();carga()}catch(x){e.target.disabled=false;aviso($('le'),falla(x))}};
+$('ap').onclick=()=>{paso(2);$('nombre').focus()};$('vo').onclick=()=>paso(1);$('seg').onclick=()=>$('pz').close();
+const revisa=(n,t)=>$(n).value.trim().length<2?['Escribe tu nombre.',n]:num($(t).value).length<10?['Escribe un teléfono de 10 dígitos para poder avisarte.',t]:null;
+$('v2').onsubmit=async e=>{e.preventDefault();const m=revisa('nombre','tel');aviso($('er'),m?.[0]);if(m)return $(m[1]).focus();
+ const b=$('cf'),p=sel;b.disabled=true;b.textContent='Apartando…';
+ try{const a=await API.apartar({pieza:p.id,nombre:$('nombre').value,tel:$('tel').value,comentario:$('com').value});
+  mis.unshift({...a,n:p.n,foto:p.foto});guarda();$('fo').textContent=a.folio;$('fx').textContent=`${p.n}, ${mx(a.precio)}. Te la guardamos hasta el ${fe(a.hasta)}`;$('com').value='';paso(3);carga()}
+ catch(x){aviso($('er'),falla(x));if(/NO_DISP/.test(x.message))carga()}
+ b.disabled=false;b.textContent='Confirmar'};
+/* ---- Encargos ---- */
+const op=(id,t,nm,a)=>$(id).innerHTML=a.map(([v,c])=>`<label><input type="${t}" name="${nm}" value="${esc(v)}">${c?`<i style="background:${c}"></i>`:''}${esc(v)}</label>`).join('');
+op('cmetal','radio','metal',[['Oro'],['Plata .925'],['No sé, aconséjenme']]);op('ckil','radio','kil',[['10k'],['14k'],['18k'],['No sé']]);
+op('ccol','checkbox','col',[['Amarillo','#d9ab52'],['Blanco','#dddcd8'],['Rosa','#d99a80']]);
+op('cpie','checkbox','pie',[['Sin piedras'],['Zirconia'],['Diamante'],['Esmeralda'],['Rubí'],['Zafiro'],['Perla'],['Otra']]);
+const val=n=>[...document.querySelectorAll(`[name=${n}]:checked`)].map(i=>i.value);
+function ajusta(){const pl=val('metal')[0]==='Plata .925';$('fkil').hidden=$('fcol').hidden=pl;$('lpd').hidden=!val('pie').some(p=>p!=='Sin piedras')}
+$('ef').addEventListener('change',e=>{if(e.target.name==='pie'&&e.target.checked)document.querySelectorAll('[name=pie]').forEach(i=>{if((e.target.value==='Sin piedras')!==(i.value==='Sin piedras'))i.checked=false});ajusta()});
+function pintaFotos(){$('fs').querySelectorAll('div').forEach(d=>d.remove());$('fs').insertAdjacentHTML('afterbegin',fotos.map((f,i)=>`<div><img src="${f.u}" alt="Foto ${i+1}"><button type="button" data-q="${i}" aria-label="Quitar foto ${i+1}">×</button></div>`).join(''));$('fa').hidden=fotos.length>=5}
+$('fs').innerHTML='<label id="fa">Agregar fotos<input type="file" id="ff" accept="image/*" multiple></label>';
+$('fs').onclick=e=>{const i=e.target.dataset.q;if(i!=null){URL.revokeObjectURL(fotos[i].u);fotos.splice(i,1);pintaFotos()}};
+const achica=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=im.naturalWidth*k;c.height=im.naturalHeight*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(),'image/jpeg',.85)};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u});
+$('ff').onchange=async e=>{const fs=[...e.target.files];e.target.value='';let mal=0;const sobra=fs.length>5-fotos.length;for(const f of fs){if(fotos.length>=5)break;try{const b=await achica(f);fotos.push({b,u:URL.createObjectURL(b)})}catch(x){mal++}}pintaFotos();aviso($('eer'),mal?'No pudimos abrir una de las fotos. Prueba con JPG o PNG.':sobra?'Puedes mandar hasta 5 fotos.':'')};
+function refe(p){ref=p;$('ref').hidden=!p;if(p){$('ri').src=p.foto;$('rn').textContent=p.n}}
+$('rx').onclick=()=>refe(null);
+$('pe').onclick=()=>{const p=sel;$('pz').close();refe(p);const m=norm(p.m);const marca=(n,v)=>document.querySelectorAll(`[name=${n}]`).forEach(i=>i.checked=v(i.value));
+ marca('metal',v=>m.includes('plata')?v==='Plata .925':v==='Oro');marca('kil',v=>v===p.k);marca('col',v=>m.includes('tricolor')||m.includes(norm(v)));ajusta();$('encargo').scrollIntoView()};
+$('ef').onsubmit=async e=>{e.preventDefault();const oro=val('metal')[0]!=='Plata .925';
+ const m=!fotos.length&&!ref?['Agrega al menos una foto de referencia.','ff']:!$('etipo').value?['Elige qué pieza es.','etipo']:!val('metal').length?['Elige el metal.','cmetal']:oro&&!val('kil').length?['Elige el kilataje, o marca "No sé".','ckil']:val('metal')[0]==='Oro'&&!val('col').length?['Elige al menos un color de oro.','ccol']:!val('pie').length?['Dinos si lleva piedras o no.','cpie']:revisa('enom','etel');
+ aviso($('eer'),m?.[0]);if(m){const x=$(m[1]);return(x.matches('input,select')?x:x.querySelector('input')).focus()}
+ const b=$('eok');b.disabled=true;b.textContent='Enviando…';
+ try{const r=await API.encargo({nombre:$('enom').value,tel:$('etel').value,comentario:$('ecom').value,datos:{tipo:$('etipo').value,medida:$('emed').value.trim(),metal:val('metal')[0],kilataje:oro?val('kil')[0]:'',colores:oro?val('col'):[],piedras:val('pie'),piedras_detalle:$('lpd').hidden?'':$('epd').value.trim(),parecida:ref?{id:ref.id,n:ref.n}:null,fotos:fotos.length}});
+  let mal=0;for(let i=0;i<fotos.length;i++){b.textContent=`Subiendo foto ${i+1} de ${fotos.length}…`;try{await API.imagen(r.id,i+1,fotos[i].b)}catch(x){try{await API.imagen(r.id,i+1,fotos[i].b)}catch(y){mal++}}}
+  $('efo').textContent=r.folio;$('eav').textContent=mal?`Tu solicitud llegó, pero ${mal===1?'una foto no se pudo subir':mal+' fotos no se pudieron subir'}. Te la pediremos al contactarte.`:'Te contactamos al teléfono que nos dejaste.';
+  $('ef').hidden=true;$('eh').hidden=false;$('eh').focus();fotos.forEach(f=>URL.revokeObjectURL(f.u));fotos=[];pintaFotos();refe(null);$('ef').reset();ajusta()}
+ catch(x){aviso($('eer'),falla(x))}
+ b.disabled=false;b.textContent='Enviar solicitud'};
+$('eo').onclick=()=>{$('eh').hidden=true;$('ef').hidden=false};
+pintaMis();carga();setInterval(()=>{if(!document.hidden)carga()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)carga()});
+}
+</script>
+</body>
+</html>
