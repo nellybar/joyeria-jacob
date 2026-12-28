@@ -5,24 +5,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Joyería Jacob</title>
 <meta name="claude:search" content="Inventory and point of sale app for a jewelry business with three locations. Staff sign in with a PIN, scan or search Code 128 barcodes to open a piece, switch prices between retail and wholesale, ring up cash or card sales and print receipts and labels. Owners see costs behind a PIN, set the daily gold price, run filtered reports and import or export Excel.">
-<meta name="theme-color" content="#14110f">
+<meta name="theme-color" content="#1f1a17">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Joyería Jacob">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Source+Serif+Pro:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--panel:light-dark(#f4f4f7,#171927);--line:light-dark(#dcdce3,#2b2e42);--ink:light-dark(#14110f,#ecebf2);--mute:light-dark(#5d5b66,#a3a2b3);--acc:#c9a227;--acc2:light-dark(#8a6a00,#e2c15a);--gold:#c9a227;--ok:#0a7a45;--bad:#c4271f}
+:root{color-scheme:light dark;--bg:light-dark(#fffdf9,#1f1a17);--panel:light-dark(#f8f0e1,#2b2420);--line:light-dark(#e2d4bb,#4a3f35);--ink:light-dark(#1f1a17,#f2e6d0);--mute:light-dark(#66594b,#bfae95);--acc:#b8935a;--acc2:light-dark(#79592a,#d6b27a);--gold:#b8935a;--ok:#0a7a45;--bad:#c4271f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.1;margin:0 0 .5em}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Source Serif Pro','Source Serif 4',Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-family:'Safira March','Gilda Display',Georgia,serif;font-weight:400;line-height:1.1;margin:0 0 .5em}
 h1{font-size:28px}h2{font-size:24px}h3{font-size:19px}
 button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 button{white-space:nowrap;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600}
-button.pri{background:var(--acc);border-color:var(--acc);color:#14110f}
+button.pri{background:var(--acc);border-color:var(--acc);color:#1f1a17}
 button.bad{color:var(--bad)}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc2);outline-offset:1px}
 button:disabled{opacity:.45;cursor:default}
@@ -33,13 +33,14 @@ label>input,label>select,label>textarea{margin-top:4px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr))}
 .scroll{overflow-x:auto}
-header{background:#14110f;color:#f4f2ee;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;position:sticky;top:0;z-index:5}
-header .brand{font-family:Spectral,serif;font-size:22px;font-weight:600;margin-inline-end:auto;display:flex;align-items:center;gap:10px}
+header{background:#1f1a17;color:#f2e6d0;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;position:sticky;top:0;z-index:5}
+header .brand{font-family:'Safira March','Gilda Display',Georgia,serif;font-size:22px;margin-inline-end:auto;display:flex;align-items:center;gap:10px}
 header .brand img{height:34px;border-radius:6px}
-header select,header button{background:#26221f;border-color:#3b3531;color:#f4f2ee;width:auto}
-.seg{display:inline-flex;border:1px solid #3b3531;border-radius:10px;overflow:hidden}
-.seg button{border:0;border-radius:0;background:#26221f;color:#cfc9c2}
-.seg button.on{background:var(--gold);color:#14110f}
+.marca{display:inline-block;aspect-ratio:536/136;height:28px;background:currentColor;-webkit-mask:url(logo.svg) center/contain no-repeat;mask:url(logo.svg) center/contain no-repeat}
+header select,header button{background:#2e2723;border-color:#4d4238;color:#f2e6d0;width:auto}
+.seg{display:inline-flex;border:1px solid #4d4238;border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:#2e2723;color:#d8cab2}
+.seg button.on{background:var(--gold);color:#1f1a17}
 nav{display:flex;gap:4px;padding:8px 12px;border-bottom:1px solid var(--line);overflow-x:auto;background:var(--bg);position:sticky;top:var(--hh,58px);z-index:4}
 nav button{background:none;border:0;flex:none}
 nav button.on{background:var(--panel);color:var(--acc2)}
@@ -47,7 +48,7 @@ main{max-width:1240px;margin:0 auto;padding:16px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
 .stats{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));margin:12px 0}
 .stat{background:var(--panel);border-radius:12px;padding:12px}
-.stat b{display:block;font-size:22px;font-family:Spectral,serif}
+.stat b{display:block;font-size:22px;font-weight:400;font-family:'Safira March','Gilda Display',Georgia,serif}
 .stat span{font-size:13px;color:var(--mute)}
 table{width:100%;border-collapse:collapse}
 th,td{text-align:start;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
@@ -62,7 +63,7 @@ tr.click{cursor:pointer}tr.click:hover{background:var(--panel)}
 .scanbar input{font-size:18px}
 .hidden{display:none!important}
 .cost{border:2px dashed var(--gold);border-radius:12px;padding:12px}
-.price{font-family:Spectral,serif;font-size:32px;font-weight:600}
+.price{font-family:'Safira March','Gilda Display',Georgia,serif;font-size:32px}
 .price.alt{font-size:18px;color:var(--mute)}
 dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0}
 dt{color:var(--mute);font-size:14px}dd{margin:0}
@@ -78,7 +79,7 @@ dt{color:var(--mute);font-size:14px}dd{margin:0}
 .who button{height:72px;font-size:18px}
 .bar{height:22px;background:var(--acc);border-radius:4px}
 .bars div.r{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) max-content;gap:8px;align-items:center;margin:4px 0;font-size:14px}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#14110f;color:#fff;padding:12px 18px;border-radius:12px;z-index:30;max-width:90vw}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1f1a17;color:#fff;padding:12px 18px;border-radius:12px;z-index:30;max-width:90vw}
 .split{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
 .photo{width:100%;max-height:300px;object-fit:contain;border-radius:12px;background:var(--panel)}
 #print{display:none}
@@ -94,10 +95,10 @@ dt{color:var(--mute);font-size:14px}dd{margin:0}
 </head>
 <body>
 <header id="top" class="hidden">
- <div class="brand"><img id="logo" alt="" class="hidden"><span id="bname">Joyería</span></div>
+ <div class="brand"><span id="marca" class="marca" role="img" aria-label="Joyería Jacob"></span><img id="logo" alt="" class="hidden"><span id="bname">Joyería</span></div>
  <select id="storeSel" aria-label="Tienda de este dispositivo"></select>
  <div class="seg" role="group" aria-label="Tipo de precio"><button id="pMen" class="on">Menudeo</button><button id="pMay">Mayoreo</button></div>
- <span id="syncDot" class="mute" style="color:#cfc9c2;font-size:13px"></span>
+ <span id="syncDot" class="mute" style="color:#d8cab2;font-size:13px"></span>
  <button id="userBtn"></button>
 </header>
 <nav id="nav" class="hidden"></nav>
@@ -270,7 +271,7 @@ function labelDialog(items,done){
   <div class="row" style="margin-bottom:10px" role="group" aria-label="Tipo de etiqueta"><button id="mSheet" class="${mode==='sheet'?'pri':''}">Hoja Carta (Avery)</button><button id="mRoll" class="${mode==='roll'?'pri':''}">Rollo (impresora de etiquetas)</button></div>
   ${items.length===1?`<label style="max-width:200px">Copias<input id="lcp" type="number" min="1" inputmode="numeric" value="${copies}"></label>`:''}
   ${mode==='sheet'?`<p class="mute">${esc(s.name)}. Toca la posición de la primera etiqueta libre en tu hoja. Las grises ya se usaron.</p>
-  <div style="display:grid;grid-template-columns:repeat(${s.cols},minmax(0,1fr));gap:3px;max-width:330px;margin:12px 0">${Array.from({length:per},(_,i)=>i+1).map(n=>`<button data-pos="${n}" style="min-height:26px;padding:0;font-size:12px;border-radius:13px;${n<start?'opacity:.3;':''}${used.has(n)?'background:var(--acc);color:#14110f;border-color:var(--acc)':''}" aria-label="Posición ${n}">${n}</button>`).join('')}</div>
+  <div style="display:grid;grid-template-columns:repeat(${s.cols},minmax(0,1fr));gap:3px;max-width:330px;margin:12px 0">${Array.from({length:per},(_,i)=>i+1).map(n=>`<button data-pos="${n}" style="min-height:26px;padding:0;font-size:12px;border-radius:13px;${n<start?'opacity:.3;':''}${used.has(n)?'background:var(--acc);color:#1f1a17;border-color:var(--acc)':''}" aria-label="Posición ${n}">${n}</button>`).join('')}</div>
   <p class="mute">Empieza en la posición ${start} y usa ${pages} hoja${pages>1?'s':''}. En la ventana de impresión elige papel Carta, escala 100% (tamaño real) y márgenes Ninguno.</p>`
   :`<p class="mute">Rollo de ${L.side}×${L.h} mm por cabeza (${(2*L.side+ +L.gap)} mm en total). En la ventana de impresión elige tu impresora de etiquetas y el tamaño de etiqueta de joyería (en DYMO: 30299), escala 100% y márgenes Ninguno.</p>`}
   <div class="row" style="margin-top:12px"><button class="pri" id="lgo">Imprimir</button><button id="lx">Cancelar</button></div>`);
@@ -336,7 +337,7 @@ function askPinFor(perm,title,ok){
 
 /* ============ Sesión ============ */
 function setupView(){
- $('view').innerHTML=`<div style="max-width:520px;margin:6vh auto"><h1 style="text-align:center">${esc(D.settings.business)}</h1>
+ $('view').innerHTML=`<div style="max-width:520px;margin:6vh auto"><h1 style="text-align:center">${conMarca()?'<span class="marca" style="height:64px" role="img" aria-label="Joyería Jacob"></span>':esc(D.settings.business)}</h1>
  <div class="card"><h2>Conectar este dispositivo</h2><p class="mute">Solo se hace una vez por dispositivo. Después aparecen todos los empleados con sus mismos PIN.</p>
  <label>¿En qué tienda está?<select id="su_store">${opts(D.stores.map(s=>[s.id,s.name]),S.store)}</select></label>
  <label style="margin-top:10px">Correo de la cuenta de la tienda<input id="su_mail" type="email" autocomplete="username"></label>
@@ -346,13 +347,14 @@ function setupView(){
  $('su_go').onclick=async()=>{$('su_go').disabled=true;S.store=$('su_store').value;S.f.store=S.store;try{localStorage.setItem('joyeria.device.store',S.store)}catch(e){}await sbConnect(SB_URL,SB_KEY,$('su_mail').value,$('su_pass').value)};
  $('su_off').onclick=()=>{try{localStorage.setItem('joyeria.offline','1')}catch(e){}loginView()};
 }
+const conMarca=()=>!D.settings.logo&&bizOf(S.store)==='Joyería Jacob';
 function loginView(){
  $('top').classList.add('hidden');$('nav').classList.add('hidden');
  let off=false;try{off=!!localStorage.getItem('joyeria.offline')}catch(e){}
  if(!SB.cfg?.url&&!off)return setupView();
  const emps=D.employees.filter(e=>e.active);
  $('view').innerHTML=`<div style="max-width:640px;margin:6vh auto;text-align:center">${D.settings.logo?`<img src="${D.settings.logo}" style="max-height:90px">`:''}
- <h1>${esc(bizOf(S.store))}</h1><p class="mute">${esc(storeOf(S.store).name)} · Toca tu nombre y escribe tu PIN</p>
+ ${conMarca()?'<h1><span class="marca" style="height:64px" role="img" aria-label="Joyería Jacob"></span></h1>':`<h1>${esc(bizOf(S.store))}</h1>`}<p class="mute">${esc(storeOf(S.store).name)} · Toca tu nombre y escribe tu PIN</p>
  <div class="who">${emps.map(e=>`<button data-e="${e.id}">${esc(e.name)}</button>`).join('')}</div>
  <p style="margin-top:20px"><button id="forgot" style="background:none;border:0;text-decoration:underline;color:var(--mute)">¿Olvidaste el PIN de dueña?</button></p>
  ${!SB.cfg?.url?'<p class="mute" style="margin-top:20px">Este dispositivo no está conectado: aquí solo hay datos de prueba. <button id="goSetup" style="background:none;border:0;text-decoration:underline;color:inherit;min-height:0;padding:0">Conectarlo</button></p>':''}</div>`;
@@ -380,7 +382,8 @@ setInterval(()=>{if(S.user&&+D.settings.autolock>0&&Date.now()-S.lastAct>D.setti
 const VIEWS=[['inv','Inventario',null],['sell','Vender','sell'],['sales','Ventas',null],['web','En línea','sell'],['reports','Reportes','reports'],['settings','Ajustes','settings']];
 function chrome(){
  $('top').classList.remove('hidden');$('nav').classList.remove('hidden');
- $('bname').textContent=bizOf(S.store);
+ /* El logo JACOB sale solo si no subieron otro en Ajustes ni la tienda usa otro nombre. */
+ const marca=conMarca();$('marca').classList.toggle('hidden',!marca);$('bname').textContent=marca?'':bizOf(S.store);
  if(D.settings.logo){$('logo').src=D.settings.logo;$('logo').classList.remove('hidden')}else $('logo').classList.add('hidden');
  $('storeSel').innerHTML=opts(D.stores.map(s=>[s.id,s.name]),S.store);
  $('userBtn').textContent=S.user.name+' · Salir';

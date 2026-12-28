@@ -6,27 +6,29 @@
 <title>Joyería Jacob</title>
 <meta name="description" content="Joyería de oro en Palma 30, Centro Joyero, Ciudad de México. Aparta en línea, recoge en la tienda o encarga tu pieza.">
 <meta name="claude:search" content="Online store for a gold jewelry shop in Mexico City, in Spanish. Shoppers browse pieces by category and karat, reserve one online to pick up at the store, or send a custom order with several reference photos, metal, karat, colors and stones. Warm beige and brown storefront with jewelry photographed on linen.">
-<meta name="theme-color" content="#f5efe6">
+<meta name="theme-color" content="#f2e6d0">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Ysabeau:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Source+Serif+Pro:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#f5efe6;--sand:#e6dac8;--cafe:#46301f;--mute:#76604d;--line:#d3c3ae;--ink:#2c1f15}
+:root{color-scheme:light;--bg:#fbf6ec;--sand:#f2e6d0;--cafe:#1f1a17;--gold:#b8935a;--mute:#6a5d4e;--line:#e0d0b4;--ink:#1f1a17}
+/* Safira March se usa en cuanto se agregue su archivo con licencia web; mientras, Gilda Display. */
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:76px;scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Ysabeau,"Gill Sans","Trebuchet MS",sans-serif;font-variant-numeric:lining-nums;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Source Serif Pro','Source Serif 4',Georgia,serif;font-variant-numeric:lining-nums;overflow-x:clip}
 h1,h2,h3,p,ul,dl,dd,fieldset{margin:0;padding:0}
-h1,h2,h3{font-weight:400;line-height:1.1;text-wrap:balance}
+h1,h2,h3,.pr,.fo{font-family:'Safira March','Gilda Display',Georgia,serif;font-weight:400;letter-spacing:-.015em}
+h1,h2,h3{line-height:1.1;text-wrap:balance}
 h1{font-size:clamp(40px,5.4vw,72px)}h2{font-size:clamp(30px,3.2vw,42px)}
 a{color:inherit;text-underline-offset:4px}img{display:block;max-width:100%}
 button,input,select,textarea{font:inherit;color:inherit}
-button,.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:4px 26px;border:1px solid var(--cafe);border-radius:0;background:none;cursor:pointer;font-weight:500;text-decoration:none;text-align:center}
-.pri{background:var(--cafe);color:#fff}.pri:hover{background:#5d4330}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:4px 26px;border:1px solid var(--cafe);border-radius:0;background:none;cursor:pointer;font-weight:600;text-decoration:none;text-align:center}
+.pri{background:var(--cafe);color:var(--sand)}.pri:hover{background:var(--gold);border-color:var(--gold);color:var(--ink)}
 button:disabled{opacity:.6;cursor:default}
 :focus-visible{outline:2px solid var(--cafe);outline-offset:3px}
 .w{padding-inline:max(16px,calc((100vw - 1320px)/2))}
-header{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:4px 30px;min-height:68px}
-header .m{font-size:27px;text-decoration:none;margin-inline-end:auto;white-space:nowrap}
-header .m img{height:44px;width:auto}
+header{position:sticky;top:0;z-index:5;background:var(--sand);display:flex;align-items:center;gap:4px 30px;min-height:68px}
+header .m{margin-inline-end:auto;padding-block:8px}.m img{height:32px;width:auto}
 header a:not(.m){text-decoration:none;padding-block:10px}header a:not(.m):hover{text-decoration:underline}
 .li{border:0;padding:0;min-height:44px;text-decoration:underline;text-underline-offset:4px;font-weight:400}
 .hero{position:relative}
@@ -37,17 +39,17 @@ header a:not(.m){text-decoration:none;padding-block:10px}header a:not(.m):hover{
 .top p{color:var(--mute);margin-top:8px;max-width:34em}
 .fil{display:flex;flex-wrap:wrap;gap:12px}
 label,legend{display:block;font-size:16px;color:var(--mute);padding:0}
-input,select,textarea{display:block;margin-top:4px;color:var(--ink);font-size:18px;min-height:50px;padding:10px 12px;border:1px solid #a8937c;border-radius:0;background:#fffdf9;width:100%}
+input,select,textarea{display:block;margin-top:4px;color:var(--ink);font-size:18px;min-height:50px;padding:10px 12px;border:1px solid #a58a63;border-radius:0;background:#fffdf8;width:100%}
 .fil input{width:210px}
 .tabs{display:flex;gap:4px 24px;overflow-x:auto;margin-bottom:28px}
 .tabs button{flex:none;border:0;padding:0;font-weight:400;color:var(--mute)}
-.tabs button[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-underline-offset:8px}
+.tabs button[aria-pressed=true]{color:var(--ink);text-decoration:underline var(--gold) 2px;text-underline-offset:8px}
 .tabs :focus-visible{outline-offset:-3px}
 .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px 24px}
 .p{display:block;text-align:start;border:0;padding:0;font-weight:400;align-self:start}
 .p img{aspect-ratio:4/5;width:100%;height:auto;object-fit:cover;background:var(--sand);margin-bottom:12px}
 .p:hover b{text-decoration:underline;text-underline-offset:4px}
-.p b{font-weight:500;display:block;line-height:1.3}
+.p b{font-weight:600;display:block;line-height:1.3}
 .p span{color:var(--mute);display:block}
 .p.no img{opacity:.5}
 .vac{grid-column:1/-1;display:grid;gap:14px;justify-items:start;padding-block:24px}
@@ -57,26 +59,26 @@ form{display:grid;gap:22px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 fieldset{border:0}
 .ch{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
-.ch label{display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 16px;border:1px solid #a8937c;background:#fffdf9;color:var(--ink);font-size:17px;cursor:pointer}
-.ch label:has(:checked){background:var(--cafe);color:#fff;border-color:var(--cafe)}
+.ch label{display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 16px;border:1px solid #a58a63;background:#fffdf8;color:var(--ink);font-size:17px;cursor:pointer}
+.ch label:has(:checked){background:var(--cafe);color:var(--sand);border-color:var(--cafe)}
 .ch label:has(:focus-visible){outline:2px solid var(--cafe);outline-offset:3px}
 .ch input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;margin:0;padding:0}
 .ch i{width:20px;height:20px;border-radius:50%;border:1px solid #fff}
 .fs{display:grid;grid-template-columns:repeat(auto-fill,112px);gap:12px;margin-top:8px}
 .fs>div{position:relative}.fs img{width:112px;height:112px;object-fit:cover}
-.fs button{position:absolute;top:0;right:0;min-height:36px;width:36px;padding:0;border:0;background:#fffdf9;font-size:22px;line-height:1}
+.fs button{position:absolute;top:0;right:0;min-height:36px;width:36px;padding:0;border:0;background:#fffdf8;font-size:22px;line-height:1}
 .fs label{display:grid;place-items:center;text-align:center;width:112px;height:112px;border:1px dashed var(--cafe);color:var(--cafe);cursor:pointer;line-height:1.2;padding:8px;position:relative}
 .fs label:has(:focus-visible){outline:2px solid var(--cafe);outline-offset:3px}
 .fs input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
 .ref{display:flex;gap:16px;align-items:center}.ref img{width:84px;height:84px;object-fit:cover}
-.mu{color:var(--mute);font-size:16px}.enc .mu,.enc label,.enc legend{color:#5f4a38}.enc .ch label{color:var(--ink)}.enc .ch label:has(:checked){color:#fff}.enc .fs label{color:var(--cafe)}
+.mu{color:var(--mute);font-size:16px}.enc .mu,.enc label,.enc legend{color:#5c4f41}.enc .ch label{color:var(--ink)}.enc .ch label:has(:checked){color:var(--sand)}.enc .fs label{color:var(--cafe)}
 .err{color:#9c1f17}
 .vis{padding-block:72px;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:24px 7vw}
 .vis p{font-size:20px;max-width:32em}.vis div{display:grid;gap:20px;justify-items:start}
 .bs{display:flex;flex-wrap:wrap;gap:12px}
-footer{padding-block:24px 40px;color:var(--mute);border-top:1px solid var(--line);margin-inline:max(16px,calc((100vw - 1320px)/2))}
+footer{background:var(--ink);color:var(--sand);padding-block:40px;display:flex;flex-wrap:wrap;gap:16px 40px;align-items:center;justify-content:space-between;border-top:3px solid var(--gold)}footer img{height:40px;width:auto}
 dialog{border:0;padding:0;width:min(1040px,100vw);max-width:none;max-height:100dvh;color:var(--ink);background:var(--bg);overscroll-behavior:contain}
-dialog::backdrop{background:rgb(44 31 21/.6)}
+dialog::backdrop{background:rgb(31 26 23/.65)}
 .x{position:sticky;z-index:2;top:8px;margin:8px 8px -58px auto;display:flex;width:50px;padding:0;border:0;background:var(--bg);font-size:28px;line-height:1}
 .pz{display:grid;grid-template-columns:1.1fr 1fr}
 .pz>img{width:100%;height:100%;min-height:520px;object-fit:cover;background:var(--sand)}
@@ -89,7 +91,7 @@ dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 24px}dt{color:var(
 #ls li{display:grid;grid-template-columns:84px 1fr;gap:16px;align-items:center;padding-block:18px;border-top:1px solid var(--line)}#ls li:only-child.no{display:block}
 #ls ul{list-style:none;margin-top:18px}#ls img{width:84px;height:84px;object-fit:cover}
 [hidden]{display:none!important}
-@media(max-width:860px){header{flex-wrap:wrap;padding-block:8px 4px}header .m{width:100%}header a:not(.m){padding-block:8px}header{gap:0 22px}html{scroll-padding-top:110px}.enc,.vis{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){header{flex-wrap:wrap;padding-block:8px 4px}header .m{width:100%;padding-block:4px 0}header a:not(.m){padding-block:8px}header{gap:0 22px}html{scroll-padding-top:110px}.enc,.vis{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){
  .g{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 12px}
  .hero img{height:112vw;object-position:46% 50%}.hero h1{bottom:auto;top:24px}
@@ -103,7 +105,7 @@ dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 24px}dt{color:var(
 </head>
 <body>
 <header class="w">
- <a class="m" href="#inicio">Joyería Jacob</a>
+ <a class="m" href="#inicio"><img src="logo.svg" alt="Joyería Jacob, inicio" width="536" height="136"></a>
  <a href="#piezas">Piezas</a><a href="#encargo">Encargos</a><a href="#visita">Visita</a>
  <button class="li" id="mis" hidden></button>
 </header>
@@ -138,7 +140,7 @@ dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 24px}dt{color:var(
 <section class="vis w" id="visita"><h2>Palma 30, Centro Joyero</h2><div>
  <p>Centro Histórico, Ciudad de México. También apartamos en persona. Todo nuestro oro está garantizado en el kilataje marcado.</p>
  <div class="bs"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Centro+Joyero+Palma+30+Centro+Hist%C3%B3rico+CDMX">Cómo llegar</a><a class="btn wa" target="_blank" rel="noopener" hidden>WhatsApp</a></div></div></section>
-<footer>Joyería Jacob</footer>
+<footer class="w"><img src="logo-claro.svg" alt="Joyería Jacob"><span>Palma 30, Centro Joyero, Ciudad de México</span></footer>
 
 <dialog id="pz" aria-labelledby="pn"><button class="x" aria-label="Cerrar">×</button><div class="pz"><img id="pi" alt=""><div class="in">
  <div id="v1"><h2 id="pn"></h2><p class="pr" id="pp"></p><dl id="pd"></dl><p id="pa"></p><button class="pri" id="ap">Apartar</button><button id="pe">Pedir una parecida</button><a class="btn wa" id="pw" target="_blank" rel="noopener" hidden>Preguntar por WhatsApp</a></div>
