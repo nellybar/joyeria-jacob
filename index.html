@@ -18,7 +18,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Source Serif Pro','Source Serif 4',Georgia,serif;overflow-x:clip}
-h1,h2,h3{font-family:'Safira March','Gilda Display',Georgia,serif;font-weight:400;line-height:1.1;margin:0 0 .5em}
+h1,h2,h3{font-family:'Gilda Display',Georgia,serif;font-weight:400;line-height:1.1;margin:0 0 .5em}
 h1{font-size:28px}h2{font-size:24px}h3{font-size:19px}
 button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 button{white-space:nowrap;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600}
@@ -34,7 +34,7 @@ label>input,label>select,label>textarea{margin-top:4px}
 .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr))}
 .scroll{overflow-x:auto}
 header{background:#1f1a17;color:#f2e6d0;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;position:sticky;top:0;z-index:5}
-header .brand{font-family:'Safira March','Gilda Display',Georgia,serif;font-size:22px;margin-inline-end:auto;display:flex;align-items:center;gap:10px}
+header .brand{font-family:'Gilda Display',Georgia,serif;font-size:22px;margin-inline-end:auto;display:flex;align-items:center;gap:10px}
 header .brand img{height:34px;border-radius:6px}
 .marca{display:inline-block;aspect-ratio:536/136;height:28px;background:currentColor;-webkit-mask:url(logo.svg) center/contain no-repeat;mask:url(logo.svg) center/contain no-repeat}
 header select,header button{background:#2e2723;border-color:#4d4238;color:#f2e6d0;width:auto}
@@ -48,7 +48,7 @@ main{max-width:1240px;margin:0 auto;padding:16px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
 .stats{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));margin:12px 0}
 .stat{background:var(--panel);border-radius:12px;padding:12px}
-.stat b{display:block;font-size:22px;font-weight:400;font-family:'Safira March','Gilda Display',Georgia,serif}
+.stat b{display:block;font-size:22px;font-weight:400;font-family:'Gilda Display',Georgia,serif}
 .stat span{font-size:13px;color:var(--mute)}
 table{width:100%;border-collapse:collapse}
 th,td{text-align:start;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
@@ -63,7 +63,7 @@ tr.click{cursor:pointer}tr.click:hover{background:var(--panel)}
 .scanbar input{font-size:18px}
 .hidden{display:none!important}
 .cost{border:2px dashed var(--gold);border-radius:12px;padding:12px}
-.price{font-family:'Safira March','Gilda Display',Georgia,serif;font-size:32px}
+.price{font-family:'Gilda Display',Georgia,serif;font-size:32px}
 .price.alt{font-size:18px;color:var(--mute)}
 dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0}
 dt{color:var(--mute);font-size:14px}dd{margin:0}
@@ -343,7 +343,7 @@ function setupView(){
  <label style="margin-top:10px">Correo de la cuenta de la tienda<input id="su_mail" type="email" autocomplete="username"></label>
  <label style="margin-top:10px">Contraseña<input id="su_pass" type="password" autocomplete="current-password"></label>
  <button class="pri" id="su_go" style="margin-top:14px;width:100%">Conectar</button></div>
- <p style="text-align:center"><button id="su_off" style="background:none;border:0;text-decoration:underline;color:var(--mute)">Usar sin conectar (solo para pruebas en este dispositivo)</button></p></div>`;
+ <p style="text-align:center"><button id="su_off" style="white-space:normal;background:none;border:0;text-decoration:underline;color:var(--mute)">Usar sin conectar (solo para pruebas en este dispositivo)</button></p></div>`;
  $('su_go').onclick=async()=>{$('su_go').disabled=true;S.store=$('su_store').value;S.f.store=S.store;try{localStorage.setItem('joyeria.device.store',S.store)}catch(e){}await sbConnect(SB_URL,SB_KEY,$('su_mail').value,$('su_pass').value)};
  $('su_off').onclick=()=>{try{localStorage.setItem('joyeria.offline','1')}catch(e){}loginView()};
 }
