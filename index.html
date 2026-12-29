@@ -27,6 +27,9 @@ button.bad{color:var(--bad)}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc2);outline-offset:1px}
 button:disabled{opacity:.45;cursor:default}
 input,select,textarea{min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);width:100%}
+/* Safari de iPhone dibuja las fechas más anchas que su columna si conservan su apariencia propia. */
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;max-width:100%;text-align:start}
+input[type=date]::-webkit-date-and-time-value{text-align:start;margin:0}
 textarea{min-height:80px}
 label{display:block;font-size:14px;color:var(--mute);font-weight:500}
 label>input,label>select,label>textarea{margin-top:4px}
@@ -129,6 +132,7 @@ dt{color:var(--mute);font-size:14px}dd{margin:0}
 @media(max-width:600px){
  table{font-size:14px}
  .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr))}
+ .grid>label:last-of-type:nth-of-type(odd){grid-column:1/-1}
  details.card{padding:0 16px}details.card>summary{padding:12px 0}details.card[open]{padding-bottom:16px}
  .stack thead{display:none}
  .stack tbody{display:grid;gap:10px}
@@ -435,9 +439,10 @@ function forgotPin(){
   if(SB.cfg?.url){try{await sbClient();const {error}=await SB.c.auth.signInWithPassword({email:$('fp_mail').value.trim(),password:$('fp_pass').value});if(error)throw error}catch(x){return toast('Correo o contraseña incorrectos')}}
   const o=D.employees.find(x=>x.id===$('fp_who').value);o.pin=pin;o.active=true;o.updatedAt=Date.now();D.log.unshift({t:new Date().toISOString(),u:'(recuperación)',what:'PIN restablecido para '+o.name});save();closeModal();toast('PIN cambiado. Ya puedes entrar.');loginView()};
 }
-function logout(){if(S.user){logAct('Cierre de sesión');save()}S.user=null;S.cart=[];closeModal();loginView()}
+function logout(){if(S.user){logAct('Cierre de sesión');save()}S.user=null;S.rep=false;S.cart=[];closeModal();loginView()}
 ['click','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>S.lastAct=Date.now(),{passive:true}));
 setInterval(()=>{if(S.user&&+D.settings.autolock>0&&Date.now()-S.lastAct>D.settings.autolock*60000)logout();
+ if(S.rep&&Date.now()-S.lastAct>120000)cierraReportes();
  if(S.costUntil&&Date.now()>S.costUntil){S.costUntil=0;rerenderCost()}},1000);
 
 /* ============ Encabezado y navegación ============ */
@@ -476,7 +481,13 @@ $('storeSel').onchange=e=>{S.store=e.target.value;try{localStorage.setItem('joye
 $('pMen').onclick=()=>{S.pt='menudeo';render()};
 $('pMay').onclick=()=>{S.pt='mayoreo';render()};
 $('userBtn').onclick=logout;
-function go(v){menu(false);S.view=v;S.page=0;render();scrollTo(0,0)}
+/* Los totales del negocio viven solo en Reportes: pide el PIN cada vez y se cierra al salir, a los 2 minutos sin uso o al dejar la app. */
+function cierraReportes(){if(!S.rep)return;S.rep=false;if(S.user&&S.view==='reports'){closeModal();go('inv')}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cierraReportes()});
+function go(v){menu(false);
+ if(v==='reports'&&!S.rep){askPinFor('reports','Ver reportes',()=>{S.rep=true;go('reports')});return}
+ if(v!=='reports')S.rep=false;
+ S.view=v;S.page=0;render();scrollTo(0,0)}
 function render(){dot();if(!S.user)return loginView();chrome();({inv:invView,sell:sellView,sales:salesView,web:webView,reports:reportsView,settings:settingsView}[S.view]||invView)()}
 function rerenderCost(){if(!S.user)return;if($('mbox').dataset.item)itemView($('mbox').dataset.item);if(S.view==='inv'||S.view==='reports')render()}
 
@@ -522,8 +533,6 @@ function filtered(){
 }
 function invView(){
  const f=S.f,r=filtered(),cs=costShown();const PER=100;
- const tot={};r.forEach(i=>{const c=curOf(i);const t=tot[c]||(tot[c]={n:0,q:0,v:0,cost:0});const q=+i.qty||1;t.n++;t.q+=q;t.v+=priceOf(i)*q;t.cost+=(+i.cost||0)*q});
- const gw={};r.forEach(i=>{if(i.karat&&i.karat!=='N/A')gw[i.karat]=(gw[i.karat]||0)+(+i.weight||0)*(+i.qty||1)});
  $('view').innerHTML=`
  <div class="titulo"><div><h1>Inventario</h1><span class="mute">${esc(f.store?storeOf(f.store).name:'Todas las tiendas')}</span></div>${can('addItem')?'<button class="pri" id="addB">+ Pieza</button>':''}</div>
  <div class="scanbar"><input id="scan" placeholder="Escanea o escribe código / nombre" autocomplete="off" aria-label="Escanear"><button id="camB" aria-label="Escanear con cámara">${CAM}<span class="txt">Cámara</span></button></div>
@@ -542,9 +551,7 @@ function invView(){
   <label>Comprado hasta<input id="fto" type="date" value="${esc(f.to)}"></label>
   <label>Ordenar<select id="fsort">${opts([['created','Más recientes'],['priceU','Precio mayor'],['priceD','Precio menor'],['weight','Más pesadas'],['name','Nombre'],['code','Código'],...(cs?[['profit','Mayor ganancia']]:[])],f.sort)}</select></label>
  </div><div class="row" style="margin-top:10px"><button id="fclear">Limpiar filtros</button>${can('viewCost')?`<button id="costB">${cs?'Ocultar costo':'Mostrar costo'}</button>`:''}<button id="xlsB">Exportar a Excel</button>${can('editItem')?'<button id="lblB">Imprimir etiquetas de la lista</button>':''}</div></details>
- <div class="stats">${Object.entries(tot).map(([c,t])=>`<div class="stat"><b>${t.n}</b><span>piezas (${c}) · ${t.q} unidades</span></div><div class="stat"><b>${esc(money(t.v,c))}</b><span>valor a ${S.pt}</span></div>${cs?`<div class="stat"><b>${esc(money(t.cost,c))}</b><span>costo total</span></div><div class="stat"><b>${esc(money(t.v-t.cost,c))}</b><span>ganancia posible</span></div>`:''}`).join('')||'<div class="stat"><b>0</b><span>piezas</span></div>'}
- ${Object.keys(gw).length?`<div class="stat"><b class="kil">${Object.entries(gw).map(([k,w])=>`<span style="all:unset">${esc(k)}: ${w.toFixed(2)} g</span>`).join('')}</b><span>peso por kilataje</span></div>`:''}</div>
- <table class="stack inv"><thead><tr><th></th><th>Código</th><th>Pieza</th><th>Kilataje</th><th class="num">Peso</th><th class="num">Precio ${S.pt}</th>${cs?'<th class="num">Costo</th>':''}<th>Estado</th></tr></thead><tbody>
+ <table class="stack inv" style="margin-top:12px"><thead><tr><th></th><th>Código</th><th>Pieza</th><th>Kilataje</th><th class="num">Peso</th><th class="num">Precio ${S.pt}</th>${cs?'<th class="num">Costo</th>':''}<th>Estado</th></tr></thead><tbody>
  ${r.slice(S.page*PER,(S.page+1)*PER).map(i=>`<tr class="click" data-i="${i.id}"><td class="foto">${i.photo?`<img class="thumb" src="${esc(i.photo)}" alt="">`:''}</td><td class="no-tel">${esc(i.code)}</td><td class="pieza"><b>${esc(i.name)}</b><div class="mute">${esc(i.category)} · ${esc(storeOf(i.storeId).name)}${i.demo?' · ejemplo':''}</div><div class="mute solo-tel">${[i.code,i.karat==='N/A'?'':i.karat,i.weight?i.weight+' g':''].filter(Boolean).map(esc).join(' · ')}</div></td><td class="no-tel">${esc(i.karat)}</td><td class="num no-tel">${i.weight?esc(i.weight)+' g':''}</td><td class="num precio">${esc(money(priceOf(i),curOf(i)))}</td>${cs?`<td class="num costo">${esc(money(i.cost,curOf(i)))}</td>`:''}<td class="estado">${tag(i.status)}${(+i.qty||1)>1?' ×'+i.qty:''}</td></tr>`).join('')}
  </tbody></table>${r.length>PER?`<div class="row" style="margin-top:12px"><button id="prev" ${S.page?'':'disabled'}>Anterior</button><span class="mute">Página ${S.page+1} de ${Math.ceil(r.length/PER)}</span><button id="next" ${(S.page+1)*PER<r.length?'':'disabled'}>Siguiente</button></div>`:''}
  ${!r.length?'<p class="mute">No hay piezas con estos filtros.</p>':''}`;
@@ -793,7 +800,7 @@ function reportsView(){
    R.cat[l.category]=(R.cat[l.category]||0)+v;R.karat[l.karat]=(R.karat[l.karat]||0)+v;R.emp[s.employee]=(R.emp[s.employee]||0)+v;R.store[storeOf(s.storeId).name]=(R.store[storeOf(s.storeId).name]||0)+v;
    const d=dayOf(s.date);R.day[d]=(R.day[d]||0)+v;const pk={cash:'Efectivo',card:'Tarjeta',mixed:'Mixto'}[s.payment];R.pay[pk]=(R.pay[pk]||0)+v});
   R.iva+=s.iva*(lines.length/s.lines.length)});
- const inv={};D.items.filter(i=>i.status==='in'&&(!f.store||i.storeId===f.store)&&(!f.cat||i.category===f.cat)).forEach(i=>{const c=curOf(i);const I=inv[c]||(inv[c]={n:0,men:0,may:0,cost:0,old:[]});const q=+i.qty||1;I.n+=q;I.men+=prices(i).men*q;I.may+=prices(i).may*q;I.cost+=(+i.cost||0)*q;
+ const inv={};D.items.filter(i=>i.status==='in'&&(!f.store||i.storeId===f.store)&&(!f.cat||i.category===f.cat)).forEach(i=>{const c=curOf(i);const I=inv[c]||(inv[c]={n:0,men:0,may:0,cost:0,kil:{},old:[]});const q=+i.qty||1;I.n+=q;if(i.karat&&i.karat!=='N/A')I.kil[i.karat]=(I.kil[i.karat]||0)+(+i.weight||0)*q;I.men+=prices(i).men*q;I.may+=prices(i).may*q;I.cost+=(+i.cost||0)*q;
   const age=(Date.now()-new Date(i.dateBought||i.created))/864e5;if(age>180)I.old.push([i,Math.round(age)])});
  $('view').innerHTML=`<h1>Reportes</h1><div class="grid card">
  <label>Desde<input type="date" id="rf_from" value="${f.from}"></label><label>Hasta<input type="date" id="rf_to" value="${f.to}"></label>
@@ -801,6 +808,11 @@ function reportsView(){
  <label>Empleado<select id="rf_emp">${opts(D.employees.map(e=>[e.id,e.name]),f.emp,'Todos')}</select></label>
  <label>Categoría<select id="rf_cat">${opts(list('categories'),f.cat,'Todas')}</select></label>
  <div class="row" style="align-items:end;grid-column:1/-1">${can('viewCost')?`<button id="costB">${cs?'Ocultar costo':'Mostrar costo'}</button>`:''}<button id="xlsR">Exportar ventas a Excel</button></div></div>
+ ${Object.entries(inv).map(([c,I])=>`<h2 style="margin-top:24px">Inventario en existencia (${c})</h2><div class="stats">
+  <div class="stat"><b>${I.n}</b><span>unidades</span></div><div class="stat"><b>${esc(money(I.men,c))}</b><span>valor a menudeo</span></div><div class="stat"><b>${esc(money(I.may,c))}</b><span>valor a mayoreo</span></div>
+  ${cs?`<div class="stat"><b>${esc(money(I.cost,c))}</b><span>costo</span></div><div class="stat"><b>${esc(money(I.men-I.cost,c))}</b><span>ganancia posible a menudeo</span></div>`:''}
+  ${Object.keys(I.kil).length?`<div class="stat"><b class="kil">${Object.entries(I.kil).map(([k,w])=>`<span style="all:unset">${esc(k)}: ${w.toFixed(2)} g</span>`).join('')}</b><span>peso por kilataje</span></div>`:''}</div>
+  ${I.old.length?`<div class="card"><h3>Piezas con más de 6 meses sin venderse</h3><table class="stack"><thead><tr><th>Código</th><th>Pieza</th><th class="num">Días</th></tr></thead><tbody>${I.old.sort((a,b)=>b[1]-a[1]).slice(0,30).map(([i,d])=>`<tr class="click" data-i="${i.id}"><td>${esc(i.code)}</td><td>${esc(i.name)}</td><td class="num">${d}</td></tr>`).join('')}</tbody></table></div>`:''}`).join('')}
  ${Object.entries(byCur).map(([c,R])=>`<h2 style="margin-top:20px">Ventas en ${c}</h2><div class="stats">
   <div class="stat"><b>${esc(money(R.rev,c))}</b><span>vendido (${R.n} ventas, ${R.items} piezas)</span></div>
   <div class="stat"><b>${esc(money(R.iva,c))}</b><span>IVA</span></div>
@@ -808,11 +820,7 @@ function reportsView(){
   ${cs?`<div class="stat"><b>${esc(money(R.cost,c))}</b><span>costo de lo vendido</span></div><div class="stat"><b>${esc(money(R.rev-R.iva-R.cost,c))}</b><span>ganancia (sin IVA)</span></div>`:''}</div>
   <div class="split"><div class="card"><h3>Por día</h3>${bars(R.day,c)}</div><div class="card"><h3>Por forma de pago</h3>${bars(R.pay,c)}</div>
   <div class="card"><h3>Por categoría</h3>${bars(R.cat,c)}</div><div class="card"><h3>Por empleado</h3>${bars(R.emp,c)}</div>
-  <div class="card"><h3>Por tienda</h3>${bars(R.store,c)}</div><div class="card"><h3>Por kilataje</h3>${bars(R.karat,c)}</div></div>`).join('')||'<p class="card" style="margin-top:14px">No hay ventas en este periodo.</p>'}
- ${Object.entries(inv).map(([c,I])=>`<h2 style="margin-top:24px">Inventario en existencia (${c})</h2><div class="stats">
-  <div class="stat"><b>${I.n}</b><span>unidades</span></div><div class="stat"><b>${esc(money(I.men,c))}</b><span>valor a menudeo</span></div><div class="stat"><b>${esc(money(I.may,c))}</b><span>valor a mayoreo</span></div>
-  ${cs?`<div class="stat"><b>${esc(money(I.cost,c))}</b><span>costo</span></div>`:''}</div>
-  ${I.old.length?`<div class="card"><h3>Piezas con más de 6 meses sin venderse</h3><table class="stack"><thead><tr><th>Código</th><th>Pieza</th><th class="num">Días</th></tr></thead><tbody>${I.old.sort((a,b)=>b[1]-a[1]).slice(0,30).map(([i,d])=>`<tr class="click" data-i="${i.id}"><td>${esc(i.code)}</td><td>${esc(i.name)}</td><td class="num">${d}</td></tr>`).join('')}</tbody></table></div>`:''}`).join('')}`;
+  <div class="card"><h3>Por tienda</h3>${bars(R.store,c)}</div><div class="card"><h3>Por kilataje</h3>${bars(R.karat,c)}</div></div>`).join('')||'<p class="card" style="margin-top:14px">No hay ventas en este periodo.</p>'}`;
  ['from','to','store','emp','cat'].forEach(k=>$('rf_'+k).onchange=e=>{f[k]=e.target.value;reportsView()});
  $('costB')&&($('costB').onclick=toggleCost);
  $('xlsR').onclick=()=>exportSales(sales);
